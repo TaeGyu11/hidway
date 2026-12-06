@@ -1,6 +1,6 @@
 // Browser preview only. Inside the app `window.__TAURI__` exists and this
 // file does nothing. Opening ui/index.html in a browser shows the screen with
-// sample data: add ?mock=connected | disconnected | error | connecting | nodriver
+// sample data: add ?mock=connected | disconnected | error | connecting | nodriver | vhci
 // and &theme=dark to see each state.
 'use strict';
 (function () {
@@ -20,12 +20,14 @@
   function status() {
     const on = mode === 'connected';
     const reachable = mode !== 'error';
-    const driver = mode === 'nodriver'
+    const driver = mode === 'vhci'
+      ? { state: 'error', detail: '가상 HID 드라이버(VHCI)가 두 개 이상 설치되어 있습니다. 장치 관리자에서 [보기 > 숨겨진 장치 표시]를 켜고 USBip VHCI 장치를 모두 제거한 뒤, usbip-win2를 다시 설치하고 재부팅하세요. (error: Multiple instances of VHCI device interface found.)' }
+      : mode === 'nodriver'
       ? { state: 'not_installed', detail: 'usbip 실행 실패: 지정된 파일을 찾을 수 없습니다' }
       : { state: 'ready', attached: on ? [{ port: '0', host: settings.host, remote_port: 3240, busid: '1-1' }] : [] };
     return {
       version: '0.1.0',
-      link: mode === 'nodriver' ? 'disconnected' : mode,
+      link: mode === 'nodriver' || mode === 'vhci' ? 'disconnected' : mode,
       link_detail: mode === 'error' ? '태블릿에 연결할 수 없습니다 (100.101.24.7:3240): 연결 시간 초과' : mode === 'connecting' ? '연결하는 중' : null,
       connected_since: on ? now - 754000 : null,
       host: settings.host, port: settings.port,

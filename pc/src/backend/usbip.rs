@@ -141,8 +141,24 @@ pub fn driver_status(runner: &dyn Runner, usbip: &str) -> DriverStatus {
     match runner.run(usbip, &["port"]) {
         Err(detail) => DriverStatus::NotInstalled { detail },
         Ok(out) if out.success => DriverStatus::Ready { attached: parse_port(&out.stdout) },
-        Ok(out) => DriverStatus::Error { detail: out.error_line() },
+        Ok(out) => DriverStatus::Error { detail: explain(&out.error_line()) },
     }
+}
+
+/// Adds what to do for driver errors whose cause is known.
+pub fn explain(error: &str) -> String {
+    let e = error.to_ascii_lowercase();
+    if e.contains("multiple instances of vhci") {
+        return format!(
+            "가상 HID 드라이버(VHCI)가 두 개 이상 설치되어 있습니다. 장치 관리자에서 \
+             [보기 > 숨겨진 장치 표시]를 켜고 USBip VHCI 장치를 모두 제거한 뒤, \
+             usbip-win2를 다시 설치하고 재부팅하세요. ({error})"
+        );
+    }
+    if e.contains("vhci device not found") || e.contains("cannot open vhci") {
+        return format!("가상 HID 드라이버(VHCI)를 찾을 수 없습니다. usbip-win2를 다시 설치하고 재부팅하세요. ({error})");
+    }
+    error.to_string()
 }
 
 /// Parses `usbip port` from Linux usbip and usbip-win2. Both print a
@@ -189,6 +205,14 @@ pub fn detach(runner: &dyn Runner, usbip: &str, port: &str) -> Result<(), String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn explains_duplicate_vhci_driver() {
+        let d = explain("error: Multiple instances of VHCI device interface found.");
+        assert!(d.contains("두 개 이상"), "{d}");
+        assert!(d.contains("Multiple instances"), "keeps the original message: {d}");
+        assert_eq!(explain("something else"), "something else");
+    }
 
     #[test]
     fn parses_linux_usbip_port() {
