@@ -1,0 +1,16 @@
+[package]
+name = "btrelay-core"
+version = "0.1.0"
+edition = "2021"
+description = "Reads evdev keyboard/mouse input and exports it as a virtual USB HID device over USB/IP"
+license = "MIT"
+
+[lib]
+name = "btrelay_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "btrelay"
+path = "src/main.rs"
+
+[dependencies]
