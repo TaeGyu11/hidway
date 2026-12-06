@@ -58,7 +58,9 @@ const LINK = {
 function renderStatus(s) {
   status = s;
   $('version').textContent = 'v' + s.version;
-  const link = LINK[s.link];
+  let link = LINK[s.link];
+  // A broken driver is an error even before connecting.
+  if (s.link === 'disconnected' && s.driver.state === 'error') link = Object.assign({}, link, { tone: 'err', title: '드라이버 오류' });
 
   // Banner: one line that always says what is going on and what to do.
   const banner = $('banner');
@@ -71,6 +73,7 @@ function renderStatus(s) {
   else if (s.link === 'connecting') msg = s.link_detail || '';
   else if (s.link === 'error') msg = s.link_detail || '';
   else if (!s.host) msg = '태블릿 IP를 입력하고 Connect를 누르세요';
+  else if (s.driver.state === 'error') msg = s.driver.detail;
   else if (s.driver.state !== 'ready') msg = '가상 HID 드라이버(usbip-win2)를 먼저 설치하세요';
   else if (!s.tablet_reachable) msg = s.tablet_error || '태블릿이 응답하지 않습니다. 태블릿에서 hidway serve가 실행 중인지 확인하세요';
   else msg = 'Connect를 누르면 태블릿의 입력 장치를 가져옵니다';
@@ -96,7 +99,7 @@ function renderStatus(s) {
   const d = s.driver;
   if (d.state === 'ready') { $('k-driver').textContent = '정상'; setPill($('k-driver-pill'), 'ok', `가상 장치 ${d.attached.length}개 연결`); }
   else if (d.state === 'not_installed') { $('k-driver').textContent = '미설치'; setPill($('k-driver-pill'), 'err', 'usbip-win2 필요'); }
-  else { $('k-driver').textContent = '오류'; setPill($('k-driver-pill'), 'err', d.detail); }
+  else { $('k-driver').textContent = '오류'; setPill($('k-driver-pill'), 'err', '설치 확인 필요'); }
   $('k-driver-pill').title = d.detail || '';
 
   // KPI: latency + sparkline
