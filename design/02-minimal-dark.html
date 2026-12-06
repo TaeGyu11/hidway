@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>HIDway · 시안 2 Minimal Dark</title>
+<style>
+  :root { --bg: #0d0d0f; --line: #1f1f23; --text: #ededed; --mute: #7a7a80; --ok: #4ade80; --warn: #fbbf24; --err: #f87171; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 900px; height: 600px; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font: 13px/20px "Inter", "Segoe UI", "Malgun Gothic", "Noto Sans CJK KR", sans-serif; letter-spacing: .01em; position: relative; }
+  header { height: 56px; display: flex; align-items: center; padding: 0 32px; gap: 10px; }
+  header .name { font-weight: 600; letter-spacing: .04em; }
+  header .ver { color: var(--mute); font-size: 12px; }
+  header .icons { margin-left: auto; display: flex; gap: 4px; }
+  .ghost { all: unset; color: var(--mute); padding: 6px 10px; border-radius: 6px; cursor: default; font-size: 12px; }
+  .ghost:hover { color: var(--text); background: #17171a; }
+  .hero { display: flex; flex-direction: column; align-items: center; padding-top: 34px; }
+  .ring { width: 132px; height: 132px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; position: relative; }
+  .ring::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 10px rgba(74,222,128,.08), 0 0 40px rgba(74,222,128,.35); }
+  body.off .ring::after { background: #3a3a40; box-shadow: none; }
+  body.busy .ring::after { animation: p 0.7s infinite alternate; }
+  @keyframes p { to { opacity: .3; } }
+  .state { margin-top: 18px; font-size: 22px; font-weight: 300; }
+  .target { margin-top: 18px; display: flex; align-items: center; gap: 0; border-bottom: 1px solid var(--line); }
+  .target input { all: unset; width: 140px; text-align: right; color: var(--text); padding: 6px 0; font-size: 14px; }
+  .target input.port { width: 52px; text-align: left; }
+  .target span { color: var(--mute); padding: 0 2px; }
+  .cta { all: unset; margin-top: 22px; padding: 10px 34px; border-radius: 999px; border: 1px solid #333; cursor: default; font-size: 13px; }
+  body.off .cta { background: var(--text); color: #000; border-color: var(--text); }
+  .cta:hover { border-color: #555; }
+  .status { position: absolute; left: 32px; right: 32px; bottom: 68px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+  .status div { padding: 16px 0 0; }
+  .status .k { color: var(--mute); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+  .status .v { margin-top: 4px; }
+  .status i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); margin-right: 8px; vertical-align: middle; }
+  .status i.idle { background: #3a3a40; }
+  footer { position: absolute; left: 32px; right: 32px; bottom: 20px; display: flex; justify-content: space-between; align-items: center; color: var(--mute); font-size: 12px; }
+  .switch { width: 28px; height: 16px; border-radius: 8px; background: #2a2a2e; position: relative; display: inline-block; vertical-align: middle; margin-left: 10px; cursor: default; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #777; transition: .15s; }
+  .switch.checked { background: var(--text); } .switch.checked::after { left: 14px; background: #000; }
+  /* 오른쪽에서 밀려 나오는 시트 */
+  .sheet { position: absolute; top: 0; right: 0; bottom: 0; width: 420px; background: #121215; border-left: 1px solid var(--line); padding: 24px 28px; display: none; flex-direction: column; }
+  body[data-panel=logs] [data-panel-id=logs], body[data-panel=settings] [data-panel-id=settings] { display: flex; }
+  .sheet h2 { font-size: 15px; font-weight: 500; display: flex; justify-content: space-between; margin-bottom: 18px; }
+  .log { list-style: none; padding: 0; overflow: auto; flex: 1; font: 12px/18px "JetBrains Mono", Consolas, monospace; }
+  .log li { padding: 8px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 64px 46px 1fr; color: #bdbdbd; }
+  .log time { color: var(--mute); } .log b { font-weight: 400; } .log .warn b { color: var(--warn); } .log .error b, .log .error span { color: var(--err); }
+  .errors-only li.info { display: none; }
+  .set { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .set input, .set select { all: unset; width: 60px; text-align: right; color: var(--text); }
+  .set .hint { color: var(--mute); font-size: 11px; }
+  body.on [data-when=off], body.off [data-when=on] { display: none !important; }
+  body.busy [data-action=toggle] { opacity: .5; pointer-events: none; }
+</style>
+</head>
+<body class="on" data-panel="">
+  <header><span class="name">HIDway</span><span class="ver">0.1.0</span>
+    <div class="icons"><button class="ghost" data-action="panel" data-panel="logs">로그</button><button class="ghost" data-action="panel" data-panel="settings">설정</button></div></header>
+
+  <section class="hero">
+    <div class="ring"></div>
+    <div class="state"><span data-when="on">연결됨</span><span data-when="off">연결 안 됨</span></div>
+    <div class="target"><input value="100.101.24.7"><span>:</span><input class="port" value="3240"></div>
+    <button class="cta" data-action="toggle"><span data-when="off">Connect</span><span data-when="on">Disconnect</span></button>
+  </section>
+
+  <section class="status">
+    <div><div class="k">Tailscale</div><div class="v"><i></i>연결됨 · 4 ms</div></div>
+    <div><div class="k">가상 HID 드라이버</div><div class="v"><i></i>정상 · usbip-win2</div></div>
+    <div><div class="k">키보드</div><div class="v"><i data-when="on"></i><i class="idle" data-when="off"></i>K380 <span data-when="on">전달 중</span><span data-when="off">대기</span></div></div>
+    <div><div class="k">마우스</div><div class="v"><i data-when="on"></i><i class="idle" data-when="off"></i>M650 <span data-when="on">전달 중</span><span data-when="off">대기</span></div></div>
+  </section>
+
+  <footer><span>창을 닫으면 트레이로 최소화 <span class="switch checked" data-action="switch"></span></span><span>100.101.24.7 · Y700</span></footer>
+
+  <aside class="sheet" data-panel-id="logs">
+    <h2>로그 <span><button class="ghost" data-action="errors">경고·오류만</button><button class="ghost" data-action="close">닫기</button></span></h2>
+    <ul class="log" data-log>
+      <li class="error"><time>00:41:09</time><b>ERROR</b><span>키보드 일시 끊김. 모든 키를 해제하고 다시 연결</span></li>
+      <li class="warn"><time>00:41:05</time><b>WARN</b><span>마우스 지연 38 ms. Wi-Fi 절전 의심</span></li>
+      <li class="info"><time>00:41:03</time><b>INFO</b><span>usbip-win2 드라이버 확인: 0.9.7</span></li>
+      <li class="info"><time>00:41:02</time><b>INFO</b><span>Tailscale 연결 확인: 100.101.24.7</span></li>
+    </ul>
+  </aside>
+  <aside class="sheet" data-panel-id="settings">
+    <h2>설정 <button class="ghost" data-action="close">닫기</button></h2>
+    <div class="set"><div>마우스 감도 배율<div class="hint">PC DPI ÷ 블루투스 DPI</div></div><input value="1.60"></div>
+    <div class="set"><div>끊기면 자동 재연결</div><span class="switch checked" data-action="switch"></span></div>
+    <div class="set"><div>트레이로 최소화</div><span class="switch checked" data-action="switch"></span></div>
+    <div class="set"><div>언어</div><select><option>한국어</option><option>English</option></select></div>
+  </aside>
+<script>
+const B = document.body, L = () => document.querySelector('[data-log]');
+const Q = new URLSearchParams(location.search); if (Q.get('state') === 'off') { B.classList.replace('on', 'off'); } if (Q.get('panel')) B.dataset.panel = Q.get('panel');
+function addLog(lv, t) { const l = L(); if (!l) return; const li = document.createElement('li'); li.className = lv.toLowerCase(); li.innerHTML = '<time>' + new Date().toTimeString().slice(0, 8) + '</time><b>' + lv + '</b><span>' + t + '</span>'; l.prepend(li); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-action]'); if (!a) return; const k = a.dataset.action;
+  if (k === 'toggle' && !B.classList.contains('busy')) { const on = B.classList.contains('on'); B.classList.add('busy'); setTimeout(() => { B.classList.remove('busy'); B.classList.toggle('on', !on); B.classList.toggle('off', on); addLog('INFO', on ? '연결 해제: 100.101.24.7:3240' : '연결됨: 100.101.24.7:3240 (busid 1-1)'); }, 700); }
+  if (k === 'panel') { const p = a.dataset.panel; B.dataset.panel = B.dataset.panel === p ? '' : p; }
+  if (k === 'close') B.dataset.panel = '';
+  if (k === 'errors') L().classList.toggle('errors-only');
+  if (k === 'switch') a.classList.toggle('checked');
+});
+</script>
+</body>
+</html>

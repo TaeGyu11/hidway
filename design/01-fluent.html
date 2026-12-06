@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>HIDway · 시안 1 Windows 11 Fluent</title>
+<style>
+  :root {
+    --accent: #0067c0; --accent-hover: #1975c5; --text: #1b1b1b; --sub: #5c5c5c;
+    --card: rgba(255,255,255,.72); --stroke: rgba(0,0,0,.06); --ok: #0f7b0f; --warn: #9d5d00; --err: #c42b1c;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 900px; height: 600px; overflow: hidden; }
+  body {
+    font: 14px/20px "Segoe UI Variable Text", "Segoe UI", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+    color: var(--text);
+    background: linear-gradient(135deg, #eef2f8 0%, #f3f3f3 45%, #f5f0f3 100%); /* Mica 흉내 */
+    display: grid; grid-template-rows: 40px 1fr; grid-template-columns: 216px 1fr;
+  }
+  .titlebar { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding-left: 14px; font-size: 12px; }
+  .titlebar .logo { width: 16px; height: 16px; border-radius: 4px; background: linear-gradient(135deg, #0067c0, #4cc2ff); }
+  .titlebar .ver { color: var(--sub); }
+  .titlebar .win { margin-left: auto; display: flex; }
+  .titlebar .win span { width: 46px; height: 40px; display: grid; place-items: center; color: #444; }
+  nav { padding: 4px 8px; display: flex; flex-direction: column; gap: 2px; }
+  nav button {
+    all: unset; display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 12px; border-radius: 4px;
+    position: relative; cursor: default; color: var(--text);
+  }
+  nav button:hover { background: rgba(0,0,0,.04); }
+  nav button.sel { background: rgba(0,0,0,.05); }
+  nav button.sel::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--accent); }
+  nav svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+  nav .bottom { margin-top: auto; }
+  main { background: rgba(255,255,255,.5); border-top-left-radius: 8px; border: 1px solid var(--stroke); padding: 24px 28px; position: relative; overflow: hidden; }
+  h1 { font: 600 28px/36px "Segoe UI Variable Display", "Segoe UI", "Malgun Gothic", "Noto Sans CJK KR", sans-serif; margin-bottom: 14px; }
+  .infobar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 4px; margin-bottom: 14px; border: 1px solid var(--stroke); }
+  body.on .infobar { background: #dff6dd; }
+  body.off .infobar { background: #f6f6f6; }
+  .infobar .ico { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 11px; }
+  body.on .infobar .ico { background: var(--ok); } body.off .infobar .ico { background: #8a8a8a; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card { background: var(--card); border: 1px solid var(--stroke); border-radius: 8px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .card h2 { font-size: 14px; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .row { display: flex; justify-content: space-between; align-items: center; min-height: 28px; }
+  .sub { color: var(--sub); font-size: 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--ok); }
+  .dot.idle { background: #8a8a8a; }
+  label.f { display: block; font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+  .fields { display: grid; grid-template-columns: 1fr 88px; gap: 8px; margin-bottom: 10px; }
+  input { font: inherit; width: 100%; height: 32px; padding: 0 10px; border: 1px solid rgba(0,0,0,.08); border-bottom: 1px solid #8a8a8a; border-radius: 4px; background: #fff; }
+  input:focus { outline: none; border-bottom: 2px solid var(--accent); }
+  .btn { font: inherit; height: 32px; padding: 0 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,.08); background: #fbfbfb; cursor: default; }
+  .btn.accent { background: var(--accent); color: #fff; border-color: transparent; width: 100%; }
+  .btn.accent:hover { background: var(--accent-hover); }
+  body.on .btn.accent { background: #fbfbfb; color: var(--text); border-color: rgba(0,0,0,.1); }
+  .switch { width: 40px; height: 20px; border-radius: 10px; border: 1px solid #8a8a8a; position: relative; cursor: default; }
+  .switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 10px; height: 10px; border-radius: 50%; background: #5c5c5c; transition: .15s; }
+  .switch.checked { background: var(--accent); border-color: var(--accent); }
+  .switch.checked::after { left: 23px; background: #fff; }
+  .wide { grid-column: 1 / -1; }
+  /* 패널(로그, 설정)은 본문 자리를 덮는다 */
+  .panel { position: absolute; inset: 0; background: #f9f9f9; padding: 24px 28px; display: none; flex-direction: column; }
+  body[data-panel=logs] [data-panel-id=logs], body[data-panel=settings] [data-panel-id=settings] { display: flex; }
+  .log { list-style: none; padding: 0; background: #fff; border: 1px solid var(--stroke); border-radius: 8px; overflow: auto; flex: 1; font: 12px/20px "Cascadia Mono", Consolas, monospace; }
+  .log li { display: grid; grid-template-columns: 70px 56px 1fr; padding: 6px 12px; border-bottom: 1px solid var(--stroke); }
+  .log b { font-weight: 600; } .log .warn b { color: var(--warn); } .log .error { background: #fde7e9; } .log .error b { color: var(--err); }
+  .errors-only li.info { display: none; }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .set-row { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid var(--stroke); border-radius: 6px; padding: 12px 16px; margin-bottom: 4px; }
+  select { font: inherit; height: 32px; border: 1px solid rgba(0,0,0,.1); border-radius: 4px; padding: 0 8px; background: #fff; }
+  body.on [data-when=off], body.off [data-when=on] { display: none !important; }
+  body.busy [data-action=toggle] { opacity: .6; pointer-events: none; }
+</style>
+</head>
+<body class="on" data-panel="">
+  <div class="titlebar"><i class="logo"></i><span>HIDway</span><span class="ver">v0.1.0</span>
+    <div class="win"><span>–</span><span>▢</span><span>✕</span></div></div>
+  <nav>
+    <button class="sel" data-action="close"><svg viewBox="0 0 16 16"><path d="M2 7l6-5 6 5v7H2z"/></svg>홈</button>
+    <button data-action="panel" data-panel="logs"><svg viewBox="0 0 16 16"><path d="M3 2h10v12H3zM5 5h6M5 8h6M5 11h4"/></svg>로그</button>
+    <button class="bottom" data-action="panel" data-panel="settings"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg>설정</button>
+  </nav>
+  <main>
+    <h1>홈</h1>
+    <div class="infobar"><span class="ico">✓</span>
+      <span data-when="on"><b>연결됨</b> · 태블릿의 키보드와 마우스가 이 PC에 USB 장치로 연결되어 있습니다.</span>
+      <span data-when="off"><b>연결 안 됨</b> · Connect를 누르면 태블릿의 입력 장치를 가져옵니다.</span></div>
+    <div class="grid">
+      <section class="card">
+        <h2>Tailscale 네트워크</h2>
+        <div class="row"><span><i class="dot"></i>연결됨</span><span class="sub">100.101.24.7 · Y700</span></div>
+        <div class="row"><span class="sub">응답 시간</span><span>4 ms</span></div>
+      </section>
+      <section class="card">
+        <h2>연결</h2>
+        <div class="fields"><div><label class="f">태블릿 IP</label><input value="100.101.24.7"></div><div><label class="f">포트</label><input value="3240"></div></div>
+        <button class="btn accent" data-action="toggle"><span data-when="off">Connect</span><span data-when="on">Disconnect</span></button>
+      </section>
+      <section class="card">
+        <h2>가상 HID 드라이버</h2>
+        <div class="row"><span><i class="dot"></i>정상 작동</span><span class="sub">usbip-win2 0.9.7</span></div>
+        <div class="row"><span class="sub">가상 USB 장치</span><span data-when="on">1개 연결 (1-1)</span><span data-when="off">없음</span></div>
+      </section>
+      <section class="card">
+        <h2>입력 장치</h2>
+        <div class="row"><span><i class="dot" data-when="on"></i><i class="dot idle" data-when="off"></i>키보드 · Logitech K380</span><span class="sub"><span data-when="on">전달 중</span><span data-when="off">대기</span></span></div>
+        <div class="row"><span><i class="dot" data-when="on"></i><i class="dot idle" data-when="off"></i>마우스 · Logitech M650</span><span class="sub"><span data-when="on">전달 중</span><span data-when="off">대기</span></span></div>
+      </section>
+      <section class="card wide row">
+        <div><div>닫을 때 시스템 트레이로 최소화</div><div class="sub">창을 닫아도 연결이 유지됩니다</div></div>
+        <div class="switch checked" data-action="switch"></div>
+      </section>
+    </div>
+
+    <div class="panel" data-panel-id="logs">
+      <h1>로그</h1>
+      <div class="toolbar"><button class="btn" data-action="errors">경고·오류만 보기</button><button class="btn">로그 폴더 열기</button><button class="btn" data-action="close" style="margin-left:auto">닫기</button></div>
+      <ul class="log" data-log>
+        <li class="error"><time>00:41:09</time><b>ERROR</b><span>키보드 일시 끊김. 모든 키를 해제하고 다시 연결했습니다</span></li>
+        <li class="warn"><time>00:41:05</time><b>WARN</b><span>마우스 지연 38 ms. 태블릿 Wi-Fi 절전 모드를 확인하세요</span></li>
+        <li class="info"><time>00:41:03</time><b>INFO</b><span>usbip-win2 드라이버 확인: 0.9.7</span></li>
+        <li class="info"><time>00:41:02</time><b>INFO</b><span>Tailscale 연결 확인: 100.101.24.7</span></li>
+      </ul>
+    </div>
+    <div class="panel" data-panel-id="settings">
+      <h1>설정</h1>
+      <div class="set-row"><div>마우스 감도 배율<div class="sub">PC 마우스 DPI ÷ 블루투스 마우스 DPI</div></div><input value="1.60" style="width:80px"></div>
+      <div class="set-row"><div>연결이 끊기면 자동으로 다시 연결</div><div class="switch checked" data-action="switch"></div></div>
+      <div class="set-row"><div>닫을 때 시스템 트레이로 최소화</div><div class="switch checked" data-action="switch"></div></div>
+      <div class="set-row"><div>언어</div><select><option>한국어</option><option>English</option></select></div>
+      <div style="margin-top:auto"><button class="btn" data-action="close">닫기</button></div>
+    </div>
+  </main>
+<script>
+const B = document.body, L = () => document.querySelector('[data-log]');
+const Q = new URLSearchParams(location.search); if (Q.get('state') === 'off') { B.classList.replace('on', 'off'); } if (Q.get('panel')) B.dataset.panel = Q.get('panel');
+function addLog(lv, t) { const l = L(); if (!l) return; const li = document.createElement('li'); li.className = lv.toLowerCase(); li.innerHTML = '<time>' + new Date().toTimeString().slice(0, 8) + '</time><b>' + lv + '</b><span>' + t + '</span>'; l.prepend(li); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-action]'); if (!a) return; const k = a.dataset.action;
+  if (k === 'toggle' && !B.classList.contains('busy')) { const on = B.classList.contains('on'); B.classList.add('busy'); setTimeout(() => { B.classList.remove('busy'); B.classList.toggle('on', !on); B.classList.toggle('off', on); addLog('INFO', on ? '연결 해제: 100.101.24.7:3240' : '연결됨: 100.101.24.7:3240 (busid 1-1)'); }, 700); }
+  if (k === 'panel') { const p = a.dataset.panel; B.dataset.panel = B.dataset.panel === p ? '' : p; }
+  if (k === 'close') B.dataset.panel = '';
+  if (k === 'errors') L().classList.toggle('errors-only');
+  if (k === 'switch') a.classList.toggle('checked');
+  if (a.closest('nav')) { document.querySelectorAll('nav button').forEach(n => n.classList.toggle('sel', n === a && (k === 'close' || B.dataset.panel))); if (!B.dataset.panel) document.querySelector('nav button').classList.add('sel'); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>HIDway · 시안 6 Compact Utility</title>
+<style>
+  :root { --face: #f0f0f0; --edge: #adadad; --text: #000; --mute: #555; --sel: #cce4f7; --ok: #107c10; --err: #c50f1f; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 900px; height: 600px; overflow: hidden; }
+  body { background: var(--face); color: var(--text); font: 12px/16px "Segoe UI", Tahoma, "Malgun Gothic", "Noto Sans CJK KR", sans-serif; display: grid; grid-template-rows: 22px 30px 1fr 22px; position: relative; }
+  .menubar { display: flex; background: #fff; border-bottom: 1px solid #e5e5e5; }
+  .menubar button { all: unset; padding: 3px 9px; cursor: default; } .menubar button:hover { background: var(--sel); }
+  .menubar .title { margin-left: auto; padding: 3px 10px; color: var(--mute); }
+  .toolbar { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-bottom: 1px solid #ddd; }
+  .toolbar label { color: var(--mute); }
+  input, select { font: inherit; height: 22px; border: 1px solid var(--edge); padding: 0 4px; background: #fff; }
+  .b { font: inherit; height: 22px; padding: 0 10px; border: 1px solid var(--edge); background: #e1e1e1; cursor: default; }
+  .b:hover { background: #e5f1fb; border-color: #0078d7; }
+  .b.primary { border-color: #0078d7; }
+  .sep { width: 1px; height: 18px; background: #ccc; margin: 0 4px; }
+  .body { display: grid; grid-template-columns: 300px 1fr; gap: 6px; padding: 6px; min-height: 0; }
+  fieldset { border: 1px solid #d5d5d5; padding: 4px 8px 6px; margin-bottom: 6px; background: var(--face); }
+  legend { padding: 0 3px; color: #003399; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 2px 0; } td:last-child { text-align: right; }
+  .led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 5px; border: 1px solid rgba(0,0,0,.25); }
+  .led.off { background: #bbb; }
+  .logbox { flex: 1; display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--edge); background: #fff; }
+  .loghead { display: grid; grid-template-columns: 64px 52px 1fr; background: #f7f7f7; border-bottom: 1px solid #ddd; padding: 2px 6px; font-weight: 600; }
+  .log { list-style: none; padding: 0; overflow: auto; flex: 1; font-family: Consolas, "D2Coding", monospace; font-size: 11.5px; }
+  .log li { display: grid; grid-template-columns: 64px 52px 1fr; padding: 1px 6px; border-bottom: 1px solid #f0f0f0; }
+  .log b { font-weight: 400; } .log .warn { background: #fff8e1; } .log .error { background: #fde7e9; color: var(--err); }
+  .errors-only li.info { display: none; }
+  .right { display: flex; flex-direction: column; min-height: 0; }
+  .right .bar { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+  .status { display: flex; border-top: 1px solid #d5d5d5; background: #f3f3f3; }
+  .status span { padding: 3px 10px; border-right: 1px solid #d5d5d5; }
+  .dlg { position: absolute; left: 270px; top: 140px; width: 360px; background: var(--face); border: 1px solid #888; box-shadow: 0 6px 20px rgba(0,0,0,.25); display: none; flex-direction: column; }
+  body[data-panel=settings] [data-panel-id=settings] { display: flex; }
+  .dlg .cap { background: #fff; padding: 6px 8px; border-bottom: 1px solid #ddd; }
+  .dlg .in { padding: 10px; }
+  .dlg .row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
+  .dlg .foot { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 10px; border-top: 1px solid #ddd; }
+  .cb { cursor: default; } .cb::before { content: "☐"; margin-right: 4px; } .cb.checked::before { content: "☑"; }
+  body.on [data-when=off], body.off [data-when=on] { display: none !important; }
+  body.busy [data-action=toggle] { opacity: .6; pointer-events: none; }
+</style>
+</head>
+<body class="on" data-panel="">
+  <div class="menubar"><button>파일</button><button data-action="panel" data-panel="settings">설정</button><button data-action="errors">보기</button><button>도움말</button><span class="title">HIDway v0.1.0</span></div>
+  <div class="toolbar">
+    <label>IP</label><input value="100.101.24.7" style="width:110px"><label>포트</label><input value="3240" style="width:50px">
+    <button class="b primary" data-action="toggle"><span data-when="off">Connect</span><span data-when="on">Disconnect</span></button>
+    <span class="sep"></span><button class="b" data-action="panel" data-panel="settings">설정…</button><button class="b" data-action="errors">오류만 보기</button>
+  </div>
+  <div class="body">
+    <div>
+      <fieldset><legend>네트워크</legend><table>
+        <tr><td><span class="led"></span>Tailscale</td><td>연결됨</td></tr>
+        <tr><td>태블릿</td><td>100.101.24.7 (Y700)</td></tr>
+        <tr><td>응답 시간</td><td>4 ms</td></tr></table></fieldset>
+      <fieldset><legend>가상 HID 드라이버</legend><table>
+        <tr><td><span class="led"></span>usbip-win2</td><td>0.9.7 · 정상</td></tr>
+        <tr><td>가상 장치</td><td><span data-when="on">1-1 연결됨</span><span data-when="off">없음</span></td></tr></table></fieldset>
+      <fieldset><legend>입력 장치</legend><table>
+        <tr><td><span class="led" data-when="on"></span><span class="led off" data-when="off"></span>키보드 K380</td><td><span data-when="on">전달 중</span><span data-when="off">대기</span></td></tr>
+        <tr><td><span class="led" data-when="on"></span><span class="led off" data-when="off"></span>마우스 M650</td><td><span data-when="on">전달 중 · ×1.60</span><span data-when="off">대기</span></td></tr></table></fieldset>
+      <fieldset><legend>창</legend><span class="cb checked" data-action="switch">닫을 때 시스템 트레이로 최소화</span></fieldset>
+    </div>
+    <div class="right">
+      <div class="bar"><b>로그</b><span style="color:var(--mute)">경고 1 · 오류 1</span></div>
+      <div class="logbox"><div class="loghead"><span>시간</span><span>수준</span><span>내용</span></div>
+        <ul class="log" data-log>
+          <li class="error"><time>00:41:09</time><b>ERROR</b><span>키보드 일시 끊김. 모든 키 해제 후 재연결</span></li>
+          <li class="warn"><time>00:41:05</time><b>WARN</b><span>마우스 지연 38 ms (Wi-Fi 절전 의심)</span></li>
+          <li class="info"><time>00:41:03</time><b>INFO</b><span>usbip-win2 드라이버 확인: 0.9.7</span></li>
+          <li class="info"><time>00:41:02</time><b>INFO</b><span>Tailscale 연결 확인: 100.101.24.7</span></li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="status"><span><span data-when="on">연결됨 100.101.24.7:3240</span><span data-when="off">연결 안 됨</span></span><span>드라이버 정상</span><span>Tailscale 4 ms</span></div>
+
+  <div class="dlg" data-panel-id="settings">
+    <div class="cap">설정</div>
+    <div class="in">
+      <div class="row">마우스 감도 배율 (PC DPI ÷ BT DPI)<input value="1.60" style="width:60px"></div>
+      <div class="row"><span class="cb checked" data-action="switch">끊기면 자동 재연결</span></div>
+      <div class="row"><span class="cb checked" data-action="switch">닫을 때 트레이로 최소화</span></div>
+      <div class="row">언어<select><option>한국어</option><option>English</option></select></div>
+    </div>
+    <div class="foot"><button class="b primary" data-action="close">확인</button><button class="b" data-action="close">취소</button></div>
+  </div>
+<script>
+const B = document.body, L = () => document.querySelector('[data-log]');
+const Q = new URLSearchParams(location.search); if (Q.get('state') === 'off') { B.classList.replace('on', 'off'); } if (Q.get('panel')) B.dataset.panel = Q.get('panel');
+function addLog(lv, t) { const l = L(); if (!l) return; const li = document.createElement('li'); li.className = lv.toLowerCase(); li.innerHTML = '<time>' + new Date().toTimeString().slice(0, 8) + '</time><b>' + lv + '</b><span>' + t + '</span>'; l.prepend(li); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-action]'); if (!a) return; const k = a.dataset.action;
+  if (k === 'toggle' && !B.classList.contains('busy')) { const on = B.classList.contains('on'); B.classList.add('busy'); setTimeout(() => { B.classList.remove('busy'); B.classList.toggle('on', !on); B.classList.toggle('off', on); addLog('INFO', on ? '연결 해제: 100.101.24.7:3240' : '연결됨: 100.101.24.7:3240 (busid 1-1)'); }, 700); }
+  if (k === 'panel') { const p = a.dataset.panel; B.dataset.panel = B.dataset.panel === p ? '' : p; }
+  if (k === 'close') B.dataset.panel = '';
+  if (k === 'errors') L().classList.toggle('errors-only');
+  if (k === 'switch') a.classList.toggle('checked');
+});
+</script>
+</body>
+</html>

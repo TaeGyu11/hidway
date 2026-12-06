@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>HIDway PC 앱 디자인 시안 비교</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 14px/22px "Segoe UI", "Malgun Gothic", "Noto Sans CJK KR", sans-serif; background: #e9eaee; color: #1d1f24; padding: 28px 32px 48px; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .sub { color: #60646c; margin-bottom: 18px; }
+  .bar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .bar button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid #c9ccd3; background: #fff; cursor: pointer; }
+  .bar button.sel { background: #1d1f24; color: #fff; border-color: #1d1f24; }
+  .grid { display: grid; grid-template-columns: repeat(2, 470px); gap: 22px; }
+  .item h2 { font-size: 15px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .item h2 a { font-size: 13px; font-weight: 400; color: #3b5bdb; }
+  .frame { width: 450px; height: 300px; overflow: hidden; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.15); background: #fff; }
+  .frame iframe { width: 900px; height: 600px; border: 0; transform: scale(.5); transform-origin: 0 0; }
+  .single .frame { width: 900px; height: 600px; } .single .frame iframe { transform: none; }
+  .single { grid-template-columns: 900px; }
+  table { border-collapse: collapse; margin-top: 34px; background: #fff; width: 962px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid #e3e5ea; }
+  th { background: #f6f7f9; font-weight: 600; }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>HIDway PC 앱 디자인 시안 6종</h1>
+  <p class="sub">모든 시안은 같은 창 크기(900 × 600)와 같은 기능, 같은 예시 데이터를 씁니다. 미리보기 안의 Connect/Disconnect, 로그, 설정, 스위치는 실제로 눌러 볼 수 있습니다.</p>
+  <div class="bar">
+    <button class="sel" data-state="on">연결됨 상태</button><button data-state="off">연결 안 됨 상태</button>
+    <span style="width:16px"></span>
+    <button class="sel" data-view="grid">6개 한눈에</button><button data-view="single">실제 크기로 하나씩</button>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <table>
+    <tr><th>시안</th><th>장점</th><th>단점</th><th>어울리는 경우</th></tr>
+    <tr><td>1. Windows 11 Fluent</td><td>Windows 기본 앱(설정 앱)과 같은 모양이라 낯설지 않음. 왼쪽 메뉴로 홈·로그·설정이 분명히 나뉨. 실제 앱에서 Mica 배경과 시스템 강조색을 그대로 쓸 수 있음</td><td>개성이 적어 다른 유틸리티와 구분이 덜 됨. 로그를 보려면 화면을 바꿔야 함</td><td>Windows에 자연스럽게 녹아드는 앱을 원할 때</td></tr>
+    <tr><td>2. Minimal Dark</td><td>연결 상태가 화면 가운데 크게 보여 한눈에 파악됨. 정보가 적어 깔끔하고 밤에 눈이 편함</td><td>드라이버·장치 상세 정보가 작게 밀려남. 로그·설정이 옆 시트로 숨어 있어 문제 확인에 한 번 더 클릭해야 함</td><td>켜 두고 거의 보지 않는 트레이 앱으로 쓸 때</td></tr>
+    <tr><td>3. Modern Dashboard</td><td>지연 시간·입력 이벤트 수 같은 수치와 최근 로그가 한 화면에 모두 있음. 문제 원인을 찾기 가장 쉬움</td><td>정보가 많아 처음 보는 사람에게는 복잡함. 지연·이벤트 그래프는 실제 구현할 기능이 늘어남</td><td>연결 품질을 자주 확인하거나 테스트할 때</td></tr>
+    <tr><td>4. Premium Minimal</td><td>세리프 제목과 여백으로 고급스러운 인상. 상태를 문장으로 알려 줘서 읽기 쉬움</td><td>공간 효율이 낮고 로그가 별도 화면. 영어 대문자 메뉴는 한국어 사용자에게 덜 직관적일 수 있음</td><td>제품 이미지와 첫인상이 중요할 때, 공개 배포용</td></tr>
+    <tr><td>5. Cyber Tech</td><td>개성이 가장 강하고 게이밍 장비 느낌. 터미널식 로그가 늘 보임</td><td>네온 색과 고정폭 글꼴 때문에 오래 보면 피곤하고 가독성이 낮음. 영어 위주 표기</td><td>게이머나 기술 사용자를 대상으로 할 때</td></tr>
+    <tr><td>6. Compact Utility</td><td>모든 정보와 로그가 한 화면에 빽빽하게 보임. 구현이 가장 쉽고 작은 창에서도 잘 맞음</td><td>오래된 프로그램처럼 보일 수 있음. 시각적 위계가 약해 중요한 상태가 덜 눈에 띔</td><td>기능 위주 도구, 개발·디버깅 단계</td></tr>
+  </table>
+
+<script>
+  const items = [
+    ['01-fluent.html', '1. Windows 11 Fluent'], ['02-minimal-dark.html', '2. Minimal Dark'],
+    ['03-dashboard.html', '3. Modern Dashboard'], ['04-premium-minimal.html', '4. Premium Minimal'],
+    ['05-cyber-tech.html', '5. Cyber Tech'], ['06-compact-utility.html', '6. Compact Utility'],
+  ];
+  let state = 'on', view = 'grid';
+  function render() {
+    const g = document.getElementById('grid');
+    g.className = 'grid' + (view === 'single' ? ' single' : '');
+    g.innerHTML = '';
+    for (const [file, name] of items) {
+      const url = file + (state === 'off' ? '?state=off' : '');
+      const d = document.createElement('div'); d.className = 'item';
+      d.innerHTML = `<h2>${name}<a href="${url}" target="_blank">새 창에서 열기</a></h2><div class="frame"><iframe src="${url}" loading="lazy"></iframe></div>`;
+      g.appendChild(d);
+    }
+  }
+  document.querySelector('.bar').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.state) { state = b.dataset.state; }
+    if (b.dataset.view) { view = b.dataset.view; }
+    document.querySelectorAll('.bar button').forEach(x => x.classList.toggle('sel', x.dataset.state === state || x.dataset.view === view));
+    render();
+  });
+  render();
+</script>
+</body>
+</html>

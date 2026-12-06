@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>HIDway · 시안 5 Cyber Tech</title>
+<style>
+  :root { --bg: #05070d; --cyan: #00e5ff; --mag: #ff2bd6; --lime: #b6ff3b; --dim: #4b5a73; --text: #cfe8ff; --err: #ff3b5c; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 900px; height: 600px; overflow: hidden; }
+  body {
+    background: radial-gradient(ellipse at 70% -20%, rgba(0,229,255,.18), transparent 60%),
+                linear-gradient(rgba(0,229,255,.05) 1px, transparent 1px) 0 0 / 24px 24px,
+                linear-gradient(90deg, rgba(0,229,255,.05) 1px, transparent 1px) 0 0 / 24px 24px, var(--bg);
+    color: var(--text); font: 12px/18px "Cascadia Mono", "JetBrains Mono", Consolas, "D2Coding", "Noto Sans Mono CJK KR", monospace;
+    padding: 18px 22px; display: grid; grid-template-rows: auto 1fr auto; gap: 14px; position: relative;
+  }
+  .cut { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+  header { display: flex; align-items: center; gap: 14px; }
+  .logo { font-size: 22px; font-weight: 700; letter-spacing: .2em; color: #fff; text-shadow: 0 0 12px var(--cyan); }
+  .tag { color: var(--mag); border: 1px solid var(--mag); padding: 0 6px; font-size: 11px; }
+  header .menu { margin-left: auto; display: flex; gap: 8px; }
+  .hbtn { all: unset; border: 1px solid var(--dim); padding: 4px 12px; color: var(--text); cursor: default; letter-spacing: .1em; }
+  .hbtn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; min-height: 0; }
+  .col { display: grid; gap: 14px; align-content: start; }
+  .panel { background: rgba(8,16,30,.85); border: 1px solid rgba(0,229,255,.35); padding: 14px 16px; position: relative; }
+  .panel h2 { font-size: 11px; letter-spacing: .25em; color: var(--cyan); margin-bottom: 10px; font-weight: 400; }
+  .panel h2::before { content: "// "; color: var(--dim); }
+  .kv { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed rgba(75,90,115,.5); }
+  .kv span:first-child { color: var(--dim); }
+  .ok { color: var(--lime); text-shadow: 0 0 6px rgba(182,255,59,.6); } .idle { color: var(--dim); }
+  .link { display: flex; gap: 8px; align-items: end; }
+  .link label { color: var(--dim); display: block; font-size: 10px; letter-spacing: .2em; }
+  .link input { all: unset; border: 1px solid var(--dim); padding: 6px 8px; width: 150px; color: #fff; }
+  .link input.port { width: 60px; }
+  .go { all: unset; padding: 8px 18px; background: var(--cyan); color: #001018; font-weight: 700; letter-spacing: .2em; cursor: default; box-shadow: 0 0 18px rgba(0,229,255,.55); }
+  body.on .go { background: transparent; color: var(--mag); box-shadow: inset 0 0 0 1px var(--mag), 0 0 14px rgba(255,43,214,.4); }
+  .big { font-size: 26px; letter-spacing: .12em; margin: 4px 0 8px; }
+  body.busy .big { animation: blink .2s steps(2) infinite; } @keyframes blink { 50% { opacity: .2; } }
+  .term { list-style: none; padding: 0; height: 164px; overflow: auto; }
+  .term li { display: grid; grid-template-columns: 70px 52px 1fr; padding: 2px 0; }
+  .term time { color: var(--dim); } .term .info b { color: var(--cyan); } .term .warn b { color: #ffd23b; } .term .error b, .term .error span { color: var(--err); }
+  .term b { font-weight: 400; }
+  .errors-only li.info { display: none; }
+  footer { display: flex; justify-content: space-between; color: var(--dim); }
+  .tog { cursor: default; } .tog::before { content: "[ ]"; margin-right: 8px; color: var(--dim); } .tog.checked::before { content: "[x]"; color: var(--lime); }
+  .over { position: absolute; inset: 18px 22px; background: rgba(5,7,13,.96); border: 1px solid var(--cyan); padding: 18px; display: none; flex-direction: column; gap: 6px; }
+  body[data-panel=settings] [data-panel-id=settings] { display: flex; }
+  .over .kv input, .over .kv select { all: unset; color: #fff; text-align: right; width: 80px; }
+  body.on [data-when=off], body.off [data-when=on] { display: none !important; }
+  body.busy [data-action=toggle] { opacity: .6; pointer-events: none; }
+</style>
+</head>
+<body class="on" data-panel="">
+  <header><span class="logo">HIDWAY</span><span class="tag">v0.1.0</span><span class="idle">HID-over-IP relay</span>
+    <div class="menu"><button class="hbtn" data-action="errors">ERR FILTER</button><button class="hbtn" data-action="panel" data-panel="settings">CONFIG</button></div></header>
+
+  <div class="grid">
+    <div class="col">
+      <section class="panel cut">
+        <h2>LINK</h2>
+        <div class="big"><span class="ok" data-when="on">ONLINE</span><span class="idle" data-when="off">OFFLINE</span></div>
+        <div class="link"><div><label>TARGET</label><input value="100.101.24.7"></div><div><label>PORT</label><input class="port" value="3240"></div>
+          <button class="go cut" data-action="toggle"><span data-when="off">CONNECT</span><span data-when="on">DISCONNECT</span></button></div>
+      </section>
+      <section class="panel cut">
+        <h2>INPUT DEVICES</h2>
+        <div class="kv"><span>KBD  Logitech K380</span><span class="ok" data-when="on">▶ STREAM</span><span class="idle" data-when="off">■ IDLE</span></div>
+        <div class="kv"><span>MOUSE  Logitech M650</span><span class="ok" data-when="on">▶ STREAM</span><span class="idle" data-when="off">■ IDLE</span></div>
+        <div class="kv"><span>SENS  scale</span><span>x1.60</span></div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel cut">
+        <h2>SYSTEM</h2>
+        <div class="kv"><span>TAILSCALE</span><span class="ok">UP · 4ms</span></div>
+        <div class="kv"><span>PEER</span><span>100.101.24.7 (Y700)</span></div>
+        <div class="kv"><span>VHID DRIVER</span><span class="ok">OK · usbip-win2 0.9.7</span></div>
+        <div class="kv"><span>BUSID</span><span data-when="on">1-1 attached</span><span class="idle" data-when="off">--</span></div>
+      </section>
+      <section class="panel cut">
+        <h2>LOG</h2>
+        <ul class="term" data-log>
+          <li class="error"><time>00:41:09</time><b>ERR</b><span>kbd dropout · keys released · rejoined</span></li>
+          <li class="warn"><time>00:41:05</time><b>WARN</b><span>mouse latency 38ms (wifi power save?)</span></li>
+          <li class="info"><time>00:41:03</time><b>INFO</b><span>usbip-win2 0.9.7 detected</span></li>
+          <li class="info"><time>00:41:02</time><b>INFO</b><span>tailscale peer 100.101.24.7 ok</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <footer><span class="tog checked" data-action="switch">MINIMIZE TO TRAY ON CLOSE</span><span>SESSION 00:12:44</span></footer>
+
+  <div class="over" data-panel-id="settings">
+    <h2 style="color:var(--cyan);letter-spacing:.25em;font-weight:400">// CONFIG</h2>
+    <div class="kv"><span>MOUSE SCALE (PC DPI / BT DPI)</span><input value="1.60"></div>
+    <div class="kv"><span>AUTO RECONNECT</span><span class="tog checked" data-action="switch"></span></div>
+    <div class="kv"><span>MINIMIZE TO TRAY</span><span class="tog checked" data-action="switch"></span></div>
+    <div class="kv"><span>LANGUAGE</span><select><option>한국어</option><option>English</option></select></div>
+    <div style="margin-top:auto"><button class="hbtn" data-action="close">CLOSE</button></div>
+  </div>
+<script>
+const B = document.body, L = () => document.querySelector('[data-log]');
+const Q = new URLSearchParams(location.search); if (Q.get('state') === 'off') { B.classList.replace('on', 'off'); } if (Q.get('panel')) B.dataset.panel = Q.get('panel');
+function addLog(lv, t) { const l = L(); if (!l) return; const li = document.createElement('li'); li.className = lv.toLowerCase(); li.innerHTML = '<time>' + new Date().toTimeString().slice(0, 8) + '</time><b>' + lv + '</b><span>' + t + '</span>'; l.prepend(li); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-action]'); if (!a) return; const k = a.dataset.action;
+  if (k === 'toggle' && !B.classList.contains('busy')) { const on = B.classList.contains('on'); B.classList.add('busy'); setTimeout(() => { B.classList.remove('busy'); B.classList.toggle('on', !on); B.classList.toggle('off', on); addLog('INFO', on ? '연결 해제: 100.101.24.7:3240' : '연결됨: 100.101.24.7:3240 (busid 1-1)'); }, 700); }
+  if (k === 'panel') { const p = a.dataset.panel; B.dataset.panel = B.dataset.panel === p ? '' : p; }
+  if (k === 'close') B.dataset.panel = '';
+  if (k === 'errors') L().classList.toggle('errors-only');
+  if (k === 'switch') a.classList.toggle('checked');
+});
+</script>
+</body>
+</html>

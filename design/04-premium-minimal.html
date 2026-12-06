@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>HIDway · 시안 4 Premium Minimal</title>
+<style>
+  :root { --paper: #f7f5f0; --ink: #1a1814; --mute: #8b857a; --rule: #e3ded4; --gold: #a8865a; --err: #a33a2b; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 900px; height: 600px; overflow: hidden; }
+  body { background: var(--paper); color: var(--ink); font: 13px/22px "Segoe UI", "Malgun Gothic", "Noto Sans CJK KR", sans-serif; padding: 36px 56px; position: relative; }
+  .serif { font-family: "Georgia", "Noto Serif CJK KR", "Batang", serif; }
+  header { display: flex; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--ink); padding-bottom: 14px; }
+  header h1 { font-size: 30px; font-weight: 400; letter-spacing: -.01em; }
+  header .ver { color: var(--mute); font-size: 12px; letter-spacing: .12em; }
+  header nav { margin-left: auto; display: flex; gap: 22px; }
+  header nav button { all: unset; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; cursor: default; border-bottom: 1px solid transparent; }
+  header nav button:hover { border-color: var(--ink); }
+  .main { display: grid; grid-template-columns: 1fr 300px; gap: 56px; margin-top: 30px; }
+  .eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+  .headline { font-size: 34px; line-height: 44px; margin: 8px 0 18px; font-weight: 400; }
+  .lede { color: var(--mute); max-width: 380px; }
+  .field { display: flex; gap: 24px; margin: 28px 0 26px; }
+  .field label { display: block; font-size: 11px; letter-spacing: .14em; color: var(--mute); text-transform: uppercase; }
+  .field input { all: unset; font-size: 18px; padding: 6px 0; border-bottom: 1px solid var(--rule); width: 180px; }
+  .field input.port { width: 70px; }
+  .pill { all: unset; background: var(--ink); color: var(--paper); padding: 13px 34px; border-radius: 999px; letter-spacing: .1em; font-size: 12px; text-transform: uppercase; cursor: default; }
+  body.on .pill { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  dl { border-top: 1px solid var(--rule); }
+  dl div { display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--rule); }
+  dt { color: var(--mute); } dd { text-align: right; }
+  dd em { font-style: normal; color: var(--gold); }
+  .tray { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; color: var(--mute); }
+  .check { width: 16px; height: 16px; border: 1px solid var(--ink); display: inline-grid; place-items: center; cursor: default; }
+  .check.checked::after { content: ""; width: 8px; height: 8px; background: var(--ink); }
+  .overlay { position: absolute; inset: 0; background: var(--paper); padding: 36px 56px; display: none; flex-direction: column; }
+  body[data-panel=logs] [data-panel-id=logs], body[data-panel=settings] [data-panel-id=settings] { display: flex; }
+  .overlay header { margin-bottom: 18px; }
+  .log { list-style: none; padding: 0; overflow: auto; }
+  .log li { display: grid; grid-template-columns: 90px 80px 1fr; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .log time { color: var(--mute); } .log b { font-weight: 400; letter-spacing: .12em; font-size: 11px; } .log .warn b { color: var(--gold); } .log .error b, .log .error span { color: var(--err); }
+  .errors-only li.info { display: none; }
+  .setting { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .setting input, .setting select { all: unset; text-align: right; width: 90px; }
+  body.on [data-when=off], body.off [data-when=on] { display: none !important; }
+  body.busy [data-action=toggle] { opacity: .5; pointer-events: none; }
+</style>
+</head>
+<body class="on" data-panel="">
+  <header><h1 class="serif">HIDway</h1><span class="ver">VERSION 0.1.0</span>
+    <nav><button data-action="panel" data-panel="logs">Logs</button><button data-action="panel" data-panel="settings">Settings</button></nav></header>
+
+  <div class="main">
+    <section>
+      <div class="eyebrow"><span data-when="on">Connected</span><span data-when="off">Standby</span></div>
+      <h2 class="headline serif"><span data-when="on">태블릿의 키보드와 마우스가<br>이 PC에 연결되어 있습니다.</span><span data-when="off">연결할 태블릿을<br>선택하세요.</span></h2>
+      <p class="lede">Tailscale을 통해 태블릿과 안전하게 연결되며, PC에는 USB 장치로 인식됩니다.</p>
+      <div class="field"><div><label>Tablet address</label><input value="100.101.24.7"></div><div><label>Port</label><input class="port" value="3240"></div></div>
+      <button class="pill" data-action="toggle"><span data-when="off">Connect</span><span data-when="on">Disconnect</span></button>
+    </section>
+    <aside>
+      <dl>
+        <div><dt>Tailscale</dt><dd>연결됨 <em>· 4 ms</em></dd></div>
+        <div><dt>가상 HID 드라이버</dt><dd>정상 <em>· usbip-win2</em></dd></div>
+        <div><dt>키보드</dt><dd>K380 <em data-when="on">· 전달 중</em><em data-when="off">· 대기</em></dd></div>
+        <div><dt>마우스</dt><dd>M650 <em data-when="on">· 전달 중</em><em data-when="off">· 대기</em></dd></div>
+      </dl>
+      <div class="tray"><span>닫을 때 트레이로 최소화</span><span class="check checked" data-action="switch"></span></div>
+    </aside>
+  </div>
+
+  <div class="overlay" data-panel-id="logs">
+    <header><h1 class="serif">Logs</h1><nav><button data-action="errors">Warnings only</button><button data-action="close">Close</button></nav></header>
+    <ul class="log" data-log>
+      <li class="error"><time>00:41:09</time><b>ERROR</b><span>키보드 일시 끊김. 모든 키를 해제하고 다시 연결했습니다</span></li>
+      <li class="warn"><time>00:41:05</time><b>WARN</b><span>마우스 지연 38 ms. 태블릿 Wi-Fi 절전 모드를 확인하세요</span></li>
+      <li class="info"><time>00:41:03</time><b>INFO</b><span>usbip-win2 드라이버 확인: 0.9.7</span></li>
+      <li class="info"><time>00:41:02</time><b>INFO</b><span>Tailscale 연결 확인: 100.101.24.7</span></li>
+    </ul>
+  </div>
+  <div class="overlay" data-panel-id="settings">
+    <header><h1 class="serif">Settings</h1><nav><button data-action="close">Close</button></nav></header>
+    <div class="setting"><span>마우스 감도 배율 <span style="color:var(--mute)">(PC DPI ÷ 블루투스 DPI)</span></span><input value="1.60"></div>
+    <div class="setting"><span>연결이 끊기면 자동으로 다시 연결</span><span class="check checked" data-action="switch"></span></div>
+    <div class="setting"><span>닫을 때 시스템 트레이로 최소화</span><span class="check checked" data-action="switch"></span></div>
+    <div class="setting"><span>언어</span><select><option>한국어</option><option>English</option></select></div>
+  </div>
+<script>
+const B = document.body, L = () => document.querySelector('[data-log]');
+const Q = new URLSearchParams(location.search); if (Q.get('state') === 'off') { B.classList.replace('on', 'off'); } if (Q.get('panel')) B.dataset.panel = Q.get('panel');
+function addLog(lv, t) { const l = L(); if (!l) return; const li = document.createElement('li'); li.className = lv.toLowerCase(); li.innerHTML = '<time>' + new Date().toTimeString().slice(0, 8) + '</time><b>' + lv + '</b><span>' + t + '</span>'; l.prepend(li); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-action]'); if (!a) return; const k = a.dataset.action;
+  if (k === 'toggle' && !B.classList.contains('busy')) { const on = B.classList.contains('on'); B.classList.add('busy'); setTimeout(() => { B.classList.remove('busy'); B.classList.toggle('on', !on); B.classList.toggle('off', on); addLog('INFO', on ? '연결 해제: 100.101.24.7:3240' : '연결됨: 100.101.24.7:3240 (busid 1-1)'); }, 700); }
+  if (k === 'panel') { const p = a.dataset.panel; B.dataset.panel = B.dataset.panel === p ? '' : p; }
+  if (k === 'close') B.dataset.panel = '';
+  if (k === 'errors') L().classList.toggle('errors-only');
+  if (k === 'switch') a.classList.toggle('checked');
+});
+</script>
+</body>
+</html>
