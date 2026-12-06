@@ -1,9 +1,9 @@
-//! `btrelay` command line tool for the proof of concept.
+//! `hidway` command line tool for the proof of concept.
 //!
 //! Runs on the phone through `adb shell` (the same shell uid Shizuku uses):
 //!
-//!   btrelay list                          list input devices
-//!   btrelay serve [options] [eventN ...]  export devices over USB/IP
+//!   hidway list                          list input devices
+//!   hidway serve [options] [eventN ...]  export devices over USB/IP
 //!
 //! serve options:
 //!   --port N        TCP port (default 3240)
@@ -20,9 +20,9 @@ use std::sync::mpsc::{self, Sender};
 use std::thread;
 use std::time::Duration;
 
-use btrelay_core::evdev::{self, DeviceKind, EventReader};
-use btrelay_core::hid::{InputEvent, Translator, EV_REL, EV_SYN, REL_X, REL_Y, SYN_REPORT};
-use btrelay_core::usbip::{self, Device, DeviceIdentity, Msg, Status};
+use hidway_core::evdev::{self, DeviceKind, EventReader};
+use hidway_core::hid::{InputEvent, Translator, EV_REL, EV_SYN, REL_X, REL_Y, SYN_REPORT};
+use hidway_core::usbip::{self, Device, DeviceIdentity, Msg, Status};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -30,7 +30,7 @@ fn main() {
         Some("list") => list(),
         Some("serve") => serve(&args[1..]),
         _ => {
-            eprintln!("usage: btrelay list | btrelay serve [--port N] [--scale X | --pc-dpi N --bt-dpi N] [--no-grab] [--demo] [/dev/input/eventN ...]");
+            eprintln!("usage: hidway list | hidway serve [--port N] [--scale X | --pc-dpi N --bt-dpi N] [--no-grab] [--demo] [/dev/input/eventN ...]");
             std::process::exit(2);
         }
     }
@@ -94,7 +94,7 @@ fn serve(args: &[String]) {
     let o = parse(args);
 
     let mut devices = o.devices.clone();
-    let mut product = String::from("BT Relay Keyboard and Mouse");
+    let mut product = String::from("HIDway Keyboard and Mouse");
     if devices.is_empty() && !o.demo {
         let found: Vec<_> = evdev::list_devices()
             .into_iter()
@@ -105,7 +105,7 @@ fn serve(args: &[String]) {
             std::process::exit(1);
         }
         if let Some(first) = found.first() {
-            product = format!("{} via BT Relay", first.name);
+            product = format!("{} via HIDway", first.name);
         }
         devices = found.into_iter().map(|d| d.path).collect();
     }

@@ -7,8 +7,8 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-use btrelay_core::hid::{InputEvent, Translator, EV_REL, EV_SYN, REL_X, SYN_REPORT};
-use btrelay_core::usbip::{self, Device, DeviceIdentity, Msg};
+use hidway_core::hid::{InputEvent, Translator, EV_REL, EV_SYN, REL_X, SYN_REPORT};
+use hidway_core::usbip::{self, Device, DeviceIdentity, Msg};
 
 fn op(stream: &mut TcpStream, code: u16, extra: &[u8]) {
     let mut b = vec![0x01, 0x11];

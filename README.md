@@ -1,4 +1,4 @@
-# BT HID Relay
+# HIDway
 
 Android 폰(태블릿)에 블루투스로 연결한 키보드·마우스를 Wi-Fi로 PC에 넘겨, PC에서는 **직접 꽂힌 USB 키보드·마우스**로 인식되게 하는 프로젝트입니다. VirtualHere와 같은 USB/IP 방식을 쓰지만, 실제 USB 장치 대신 폰이 만든 가상 HID 장치를 공유합니다.
 
@@ -6,7 +6,7 @@ Android 폰(태블릿)에 블루투스로 연결한 키보드·마우스를 Wi-F
 BT 키보드·마우스 → Android (/dev/input 읽기 → HID 리포트 → USB/IP 서버) → Wi-Fi TCP 3240 → Windows (usbip-win2) → USB HID 장치
 ```
 
-현재 단계는 **PoC**입니다. `core/`의 Rust 코어와 명령줄 도구 `btrelay`만 있고, Android 앱(Kotlin + Shizuku)은 다음 단계입니다.
+현재 단계는 **PoC**입니다. `core/`의 Rust 코어와 명령줄 도구 `hidway`만 있고, Android 앱(Kotlin + Shizuku)은 다음 단계입니다.
 
 ## 구성
 
@@ -17,7 +17,7 @@ BT 키보드·마우스 → Android (/dev/input 읽기 → HID 리포트 → USB
 | `core/src/hid.rs` | 입력 → HID 리포트 변환, 눌린 키 해제, 마우스 감도 배율 |
 | `core/src/descriptors.rs` | 가상 복합 장치(키보드 + 마우스)의 USB·HID 디스크립터 |
 | `core/src/usbip.rs` | USB/IP 서버 (프로토콜 1.1.1) |
-| `core/src/main.rs` | `btrelay` 명령줄 도구 |
+| `core/src/main.rs` | `hidway` 명령줄 도구 |
 
 ## 빌드
 
@@ -27,16 +27,16 @@ rustup target add aarch64-unknown-linux-musl
 cargo build --release --target aarch64-unknown-linux-musl   # Android용 정적 바이너리
 ```
 
-결과물: `target/aarch64-unknown-linux-musl/release/btrelay`
+결과물: `target/aarch64-unknown-linux-musl/release/hidway`
 
 ## 폰에서 실행 (adb)
 
 ```sh
-adb push btrelay /data/local/tmp/
-adb shell chmod 755 /data/local/tmp/btrelay
-adb shell /data/local/tmp/btrelay list          # 입력 장치 목록
-adb shell /data/local/tmp/btrelay serve --demo  # 장치 없이 PC 쪽 시험: 포인터가 사각형으로 움직임
-adb shell /data/local/tmp/btrelay serve         # 블루투스 키보드·마우스를 자동으로 찾아 전달
+adb push hidway /data/local/tmp/
+adb shell chmod 755 /data/local/tmp/hidway
+adb shell /data/local/tmp/hidway list          # 입력 장치 목록
+adb shell /data/local/tmp/hidway serve --demo  # 장치 없이 PC 쪽 시험: 포인터가 사각형으로 움직임
+adb shell /data/local/tmp/hidway serve         # 블루투스 키보드·마우스를 자동으로 찾아 전달
 ```
 
 옵션: `--port N`, `--scale X`, `--pc-dpi N --bt-dpi N`(감도 맞추기), `--no-grab`, 장치 경로 직접 지정(`/dev/input/event12`).

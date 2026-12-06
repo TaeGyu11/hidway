@@ -42,7 +42,7 @@ pub struct DeviceIdentity {
 
 impl Default for DeviceIdentity {
     fn default() -> Self {
-        Self { product: "BT Relay Keyboard and Mouse".into(), serial: "0001".into() }
+        Self { product: "HIDway Keyboard and Mouse".into(), serial: "0001".into() }
     }
 }
 
@@ -66,7 +66,7 @@ fn be32(b: &[u8], at: usize) -> u32 {
 
 /// The `usbip_usb_device` record used by both DEVLIST and IMPORT replies.
 fn usb_device_record(out: &mut Vec<u8>) {
-    put_fixed(out, "/sys/devices/platform/btrelay/usb1/1-1", 256);
+    put_fixed(out, "/sys/devices/platform/hidway/usb1/1-1", 256);
     put_fixed(out, BUSID, 32);
     put_u32(out, BUSNUM);
     put_u32(out, DEVNUM);

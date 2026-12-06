@@ -133,7 +133,7 @@ pub fn config_descriptor() -> Vec<u8> {
 pub fn string_descriptor(index: u8, product: &str, serial: &str) -> Option<Vec<u8>> {
     let text = match index {
         0 => return Some(vec![4, 0x03, 0x09, 0x04]), // en-US
-        1 => "BT Relay",
+        1 => "HIDway",
         2 => product,
         3 => serial,
         _ => return None,
@@ -170,7 +170,7 @@ mod tests {
 
     #[test]
     fn string_descriptor_utf16() {
-        let s = string_descriptor(2, "K380 via BT Relay", "1").unwrap();
+        let s = string_descriptor(2, "K380 via HIDway", "1").unwrap();
         assert_eq!(s[0] as usize, s.len());
         assert_eq!(s[1], 0x03);
         assert_eq!(&s[2..4], &[b'K', 0]);

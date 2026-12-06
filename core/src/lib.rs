@@ -1,4 +1,4 @@
-//! Core of the Bluetooth HID relay.
+//! Core of HIDway.
 //!
 //! Pipeline: evdev events (`evdev`) -> HID reports (`hid`) -> USB/IP server (`usbip`).
 //! `hid` knows nothing about the transport, so another transport (for example a
