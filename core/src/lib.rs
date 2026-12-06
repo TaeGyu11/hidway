@@ -8,4 +8,5 @@ pub mod descriptors;
 pub mod evdev;
 pub mod hid;
 pub mod keymap;
+pub mod report;
 pub mod usbip;

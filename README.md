@@ -39,7 +39,9 @@ adb shell /data/local/tmp/hidway serve --demo  # 장치 없이 PC 쪽 시험: �
 adb shell /data/local/tmp/hidway serve         # 블루투스 키보드·마우스를 자동으로 찾아 전달
 ```
 
-옵션: `--port N`, `--scale X`, `--pc-dpi N --bt-dpi N`(감도 맞추기), `--no-grab`, 장치 경로 직접 지정(`/dev/input/event12`).
+옵션: `--port N`, `--scale X`, `--pc-dpi N --bt-dpi N`(감도 맞추기), `--no-grab`, `--wait`(장치가 없어도 실행하고 나중에 연결된 장치를 자동으로 사용), `--json`(앱용 JSON 출력), 장치 경로 직접 지정(`/dev/input/event12`).
+
+Android 앱은 [android/README.md](android/README.md)를 보세요.
 
 ## PC에서 연결 (Windows)
 
