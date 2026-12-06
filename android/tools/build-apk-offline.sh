@@ -43,7 +43,7 @@ aapt2 link -o "$OUT/base.apk" -I "$OUT/framework-res.apk" --manifest "$OUT/Andro
 
 # 2. code
 javac -nowarn -source 8 -target 8 -cp "$FRAMEWORK" -d "$OUT/classes" $(find "$OUT/gen" -name '*.java') 2>&1 | grep -v "^warning\|^Picked up\|^Note:" || true
-"$TOOLS/kotlinc/bin/kotlinc" -nowarn -jvm-target 1.8 -no-reflect \
+"$TOOLS/kotlinc/bin/kotlinc" -nowarn -jvm-target 1.8 -no-reflect -Xlambdas=class -Xsam-conversions=class \
   -cp "$FRAMEWORK:$SHIZUKU:$OUT/classes" -d "$OUT/classes" $(find "$APP/java" -name '*.kt') 2>&1 | grep -v "^Picked up" || true
 [ -f "$OUT/classes/$(echo $PKG | tr . /)/app/MainActivity.class" ] || { echo "kotlin compile failed"; exit 1; }
 
@@ -56,6 +56,13 @@ for j in $(echo "$SHIZUKU" | tr : ' ') "$STDLIB"; do
 done
 dalvik-exchange --dex --min-sdk-version=26 --output="$OUT/dex/classes.dex" "$OUT/classes" "$OUT"/libs/*.jar 2>&1 | grep -v "^Picked up" || true
 [ -f "$OUT/dex/classes.dex" ] || { echo "dx failed"; exit 1; }
+# dx does not desugar Java 8 lambdas. Android has no LambdaMetafactory, so any
+# invoke-custom left in the dex crashes the app at runtime: refuse to package it.
+if command -v dexdump >/dev/null && dexdump -d "$OUT/dex/classes.dex" 2>/dev/null | grep -q "invoke-custom"; then
+  echo "error: classes.dex still has Java 8 lambdas (invoke-custom); this APK would crash." >&2
+  echo "       Build with Gradle (D8 desugars them) instead." >&2
+  exit 1
+fi
 
 # 4. package: dex + native core (stored, so the installer extracts it executable)
 cp "$OUT/base.apk" "$OUT/unsigned.apk"

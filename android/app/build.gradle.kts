@@ -35,20 +35,33 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 
-// Build the Rust core before packaging, if cargo is available.
+// Build the Rust core before packaging when cargo is installed. Without Rust,
+// put a prebuilt core at src/main/jniLibs/arm64-v8a/libhidway.so instead.
+val coreSo = projectDir.resolve("src/main/jniLibs/arm64-v8a/libhidway.so")
+val hasCargo = try {
+    ProcessBuilder("cargo", "--version").start().waitFor() == 0
+} catch (e: Exception) {
+    false
+}
 val buildCore by tasks.registering(Exec::class) {
+    onlyIf { hasCargo }
     workingDir = rootProject.projectDir.parentFile
     commandLine("cargo", "build", "--release", "-p", "hidway-core", "--target", "aarch64-unknown-linux-musl")
-    isIgnoreExitValue = false
     doLast {
         copy {
             from(rootProject.projectDir.parentFile.resolve("target/aarch64-unknown-linux-musl/release/hidway"))
-            into(projectDir.resolve("src/main/jniLibs/arm64-v8a"))
+            into(coreSo.parentFile)
             rename { "libhidway.so" }
         }
     }
 }
-tasks.named("preBuild") { dependsOn(buildCore) }
+val checkCore by tasks.registering {
+    dependsOn(buildCore)
+    doLast {
+        if (!coreSo.exists()) throw GradleException("Rust core missing: install Rust or copy libhidway.so to $coreSo")
+    }
+}
+tasks.named("preBuild") { dependsOn(checkCore) }
 
 dependencies {
     implementation("dev.rikka.shizuku:api:13.1.5")
