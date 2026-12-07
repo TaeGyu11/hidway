@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIDway</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- One icon set: 20×20 grid, 1.6 px rounded strokes, no fills. -->
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-dashboard" viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></symbol>
+    <symbol id="i-logs" viewBox="0 0 20 20"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 6.5h6M7 10h6M7 13.5h3.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 20 20"><path d="M8.5 11.5l3-3"/><path d="M9 6.5l1.2-1.2a3 3 0 0 1 4.3 4.3L13.3 10.8"/><path d="M11 13.5l-1.2 1.2a3 3 0 0 1-4.3-4.3l1.2-1.2"/></symbol>
+    <symbol id="i-unlink" viewBox="0 0 20 20"><path d="M9 6.5l1.2-1.2a3 3 0 0 1 4.3 4.3L13.3 10.8"/><path d="M11 13.5l-1.2 1.2a3 3 0 0 1-4.3-4.3l1.2-1.2"/><path d="M4 4l12 12"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="2"/><path d="M8 2.5v2.5M12 2.5v2.5M8 15v2.5M12 15v2.5M2.5 8h2.5M2.5 12h2.5M15 8h2.5M15 12h2.5"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 20 20"><path d="M2.5 10h3l2-5 3.5 10 2-5h4.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 20 20"><rect x="2.5" y="5" width="15" height="10" rx="2"/><path d="M5.5 8.2h.01M8.5 8.2h.01M11.5 8.2h.01M14.5 8.2h.01M6.5 11.8h7"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 20 20"><rect x="5.5" y="2.5" width="9" height="15" rx="4.5"/><path d="M10 5.5v3"/></symbol>
+    <symbol id="i-tray" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 12h4l1 1.5h4L13 12h4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 20 20"><path d="M3.5 5.5h13M8 5.5V4h4v1.5M5.5 5.5l.8 11h7.4l.8-11"/></symbol>
+    <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 9v4.5M10 6.5h.01"/></symbol>
+    <symbol id="i-network" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2 2.8 4.4 2.8 7s-.8 5-2.8 7c-2-2-2.8-4.4-2.8-7S8 5 10 3z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 20 20"><path d="M7 4.5L3.5 8 7 11.5"/><path d="M3.5 8H12a4.5 4.5 0 0 1 0 9H8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></symbol>
+  </svg>
+
+  <aside class="side">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>
+      <div><div class="brand-name">HIDway</div><div class="brand-ver" id="version">v0.1.0</div></div></div>
+    <nav class="navs" aria-label="메뉴">
+      <button class="nav" data-view="dashboard" aria-current="page" data-tip="연결 상태 한눈에 보기 (Ctrl+1)">
+        <svg class="icon"><use href="#i-dashboard"/></svg><span class="label">대시보드</span></button>
+      <button class="nav" data-view="logs" data-tip="모든 기록과 오류 (Ctrl+2)">
+        <svg class="icon"><use href="#i-logs"/></svg><span class="label">로그</span><span class="count" id="nav-errors" hidden>0</span></button>
+      <button class="nav" data-view="settings" data-tip="연결과 화면 설정 (Ctrl+3)">
+        <svg class="icon"><use href="#i-settings"/></svg><span class="label">설정</span></button>
+    </nav>
+    <div class="ts-card" id="ts-card">
+      <div class="ts-head"><svg class="icon"><use href="#i-network"/></svg><b>Tailscale</b></div>
+      <span id="ts-state" class="idle">확인 중</span><div class="sub" id="ts-sub"></div></div>
+  </aside>
+
+  <main>
+    <!-- Dashboard -->
+    <section class="view" id="view-dashboard">
+      <div class="topbar">
+        <h1>대시보드</h1>
+        <form class="conn" id="conn-form" autocomplete="off">
+          <label for="host">태블릿 IP</label><input class="input host" id="host" placeholder="태블릿 IP" spellcheck="false" data-tip="태블릿 HIDway 화면에 나온 주소 (Tailscale은 100.x.x.x)">
+          <label for="port">포트</label><input class="input port" id="port" inputmode="numeric" placeholder="3240" data-tip="태블릿 앱의 포트 (기본 3240)">
+          <button class="btn primary" id="conn-btn" type="submit"><svg class="icon"><use href="#i-link"/></svg><span>Connect</span></button>
+        </form>
+      </div>
+
+      <div class="banner idle" id="banner" role="status" aria-live="polite"><span class="dot"></span><span id="banner-title">상태 확인 중</span><span class="msg" id="banner-msg"></span></div>
+
+      <div class="kpis">
+        <div class="card kpi"><div class="label"><svg class="icon"><use href="#i-link"/></svg>연결 상태</div><div class="value" id="k-link">-</div><span class="pill idle" id="k-link-pill">-</span></div>
+        <div class="card kpi"><div class="label"><svg class="icon"><use href="#i-chip"/></svg>가상 HID 드라이버</div><div class="value" id="k-driver">-</div><span class="pill idle" id="k-driver-pill">-</span></div>
+        <div class="card kpi"><div class="label"><svg class="icon"><use href="#i-pulse"/></svg>지연 시간</div><div class="value" id="k-latency">- <small>ms</small></div>
+          <svg class="spark" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><polyline id="spark" points=""/></svg></div>
+        <div class="card kpi"><div class="label"><svg class="icon"><use href="#i-clock"/></svg>연결 시간</div><div class="value" id="k-uptime">-</div><div class="meta" id="k-uptime-meta">-</div></div>
+      </div>
+
+      <div class="lower">
+        <section class="card">
+          <h2>입력 장치</h2>
+          <div class="dev"><span class="ic"><svg class="icon"><use href="#i-keyboard"/></svg></span>
+            <div class="name">키보드<small id="d-kbd-sub">-</small></div><span class="pill idle" id="d-kbd">-</span></div>
+          <div class="dev"><span class="ic"><svg class="icon"><use href="#i-mouse"/></svg></span>
+            <div class="name">마우스<small id="d-mouse-sub">-</small></div><span class="pill idle" id="d-mouse">-</span></div>
+          <div class="option"><span class="ic small"><svg class="icon"><use href="#i-tray"/></svg></span>
+            <div class="grow">닫을 때 시스템 트레이로 최소화<div class="hint">창을 닫아도 연결이 유지됩니다</div></div>
+            <label class="switch" data-tip="끄면 창을 닫을 때 프로그램이 종료되고 연결도 끊깁니다"><input type="checkbox" id="tray-quick" aria-label="닫을 때 시스템 트레이로 최소화"><span></span></label></div>
+        </section>
+        <section class="card">
+          <h2>최근 로그 <button class="btn ghost" data-goto="logs" type="button">전체 보기</button></h2>
+          <ul class="log" id="log-recent" data-tip="항목을 더블클릭하면 복사됩니다"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- Logs -->
+    <section class="view" id="view-logs" hidden>
+      <div class="topbar"><h1>로그</h1>
+        <label class="toggle" data-tip="정보 메시지를 숨기고 경고와 오류만 봅니다"><span class="switch"><input type="checkbox" id="only-problems"><span></span></span>경고·오류만 보기</label>
+        <button class="btn secondary" id="copy-logs" type="button" data-tip="보이는 로그 전체를 클립보드에 복사"><svg class="icon"><use href="#i-copy"/></svg><span>전체 복사</span></button>
+        <button class="btn secondary" id="clear-logs" type="button" data-tip="로그를 모두 지웁니다"><svg class="icon"><use href="#i-trash"/></svg><span>지우기</span></button></div>
+      <p class="hint tip-line"><svg class="icon"><use href="#i-info"/></svg>항목을 더블클릭하면 그 줄이 바로 복사됩니다. 여러 줄은 드래그해서 선택한 뒤 Ctrl+C를 누르세요.</p>
+      <section class="card full-log"><ul class="log" id="log-full"></ul></section>
+    </section>
+
+    <!-- Settings -->
+    <section class="view" id="view-settings" hidden>
+      <div class="topbar"><h1>설정</h1></div>
+      <form class="card form" id="settings-form" autocomplete="off" novalidate>
+        <h2>연결</h2>
+        <div class="field"><div class="text"><span class="flabel">태블릿 IP <i class="info" tabindex="0" data-tip="태블릿 HIDway 대시보드의 'PC에서 연결할 주소'에 나온 IP입니다. 집 밖에서는 Tailscale 주소(100.x.x.x)를 쓰세요."><svg class="icon"><use href="#i-info"/></svg></i></span>
+          <small>Tailscale IP(100.x.x.x) 또는 같은 Wi-Fi의 IP</small></div><input class="input" id="s-host" spellcheck="false"></div>
+        <div class="field"><div class="text"><span class="flabel">포트 <i class="info" tabindex="0" data-tip="태블릿 앱 설정의 포트와 같아야 합니다. 특별한 이유가 없으면 3240을 그대로 두세요."><svg class="icon"><use href="#i-info"/></svg></i></span>
+          <small>태블릿 앱의 포트와 같게 (기본 3240)</small></div><input class="input" id="s-port" inputmode="numeric"></div>
+        <div class="field"><div class="text"><span class="flabel">연결이 끊기면 자동으로 다시 연결 <i class="info" tabindex="0" data-tip="Wi-Fi가 잠깐 끊기거나 태블릿 앱이 다시 시작되면, 태블릿이 응답하는 즉시 다시 연결합니다."><svg class="icon"><use href="#i-info"/></svg></i></span>
+          <small>네트워크가 잠깐 끊겨도 직접 다시 누를 필요가 없습니다</small></div><label class="switch"><input type="checkbox" id="s-reconnect"><span></span></label></div>
+
+        <h2 class="sep">프로그램</h2>
+        <div class="field"><div class="text"><span class="flabel">닫을 때 시스템 트레이로 최소화 <i class="info" tabindex="0" data-tip="창의 X를 눌러도 프로그램과 연결이 유지됩니다. 완전히 끄려면 트레이 아이콘 메뉴에서 '종료'를 누르세요."><svg class="icon"><use href="#i-info"/></svg></i></span>
+          <small>끄면 창을 닫을 때 프로그램이 종료됩니다</small></div><label class="switch"><input type="checkbox" id="s-tray"><span></span></label></div>
+        <div class="field"><div class="text"><span class="flabel">화면 테마 <i class="info" tabindex="0" data-tip="'시스템 설정 따름'은 Windows의 앱 모드(라이트/다크)를 그대로 따릅니다."><svg class="icon"><use href="#i-info"/></svg></i></span>
+          <small>라이트, 다크 또는 Windows 설정</small></div>
+          <select class="input" id="s-theme"><option value="system">시스템 설정 따름</option><option value="light">라이트</option><option value="dark">다크</option></select></div>
+        <div class="field"><div class="text"><span class="flabel">usbip.exe 경로 <i class="info" tabindex="0" data-tip="usbip-win2를 기본 위치가 아닌 곳에 설치했을 때만 입력하세요. 비워 두면 C:\Program Files\USBip\usbip.exe를 씁니다."><svg class="icon"><use href="#i-info"/></svg></i></span>
+          <small>비워 두면 usbip-win2 기본 설치 위치를 씁니다</small></div><input class="input" id="s-usbip" placeholder="C:\Program Files\USBip\usbip.exe" spellcheck="false"></div>
+        <div class="actions"><button class="btn secondary" type="button" id="s-reset" data-tip="저장하지 않은 변경을 취소"><svg class="icon"><use href="#i-undo"/></svg><span>되돌리기</span></button>
+          <button class="btn primary" type="submit"><svg class="icon"><use href="#i-check"/></svg><span>저장</span></button></div>
+      </form>
+    </section>
+  </main>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <div class="toast" id="toast" role="alert"></div>
+  <script src="mock.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
