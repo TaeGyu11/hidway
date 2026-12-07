@@ -11,7 +11,22 @@ use crate::hid::{InputEvent, BTN_LEFT, EV_KEY, EV_REL, REL_X};
 
 extern "C" {
     fn ioctl(fd: c_int, request: c_ulong, ...) -> c_int;
+    fn inotify_init1(flags: c_int) -> c_int;
+    fn inotify_add_watch(fd: c_int, path: *const std::os::raw::c_char, mask: u32) -> c_int;
+    fn poll(fds: *mut PollFd, nfds: c_ulong, timeout: c_int) -> c_int;
 }
+
+#[repr(C)]
+struct PollFd {
+    fd: c_int,
+    events: i16,
+    revents: i16,
+}
+
+const POLLIN: i16 = 0x1;
+const IN_CLOEXEC: c_int = 0o2_000_000;
+const IN_ATTRIB: u32 = 0x4;
+const IN_CREATE: u32 = 0x100;
 
 const BUS_BLUETOOTH: u16 = 0x05;
 
@@ -119,6 +134,63 @@ pub fn list_devices() -> Vec<DeviceInfo> {
     out
 }
 
+/// Wakes up when a node is added to /dev/input (or its permissions change, which
+/// Android does right after creating it), so new devices are grabbed at once
+/// instead of after the next poll. Falls back to plain timeouts if inotify is
+/// not available.
+pub struct InputDirWatch {
+    file: Option<File>,
+}
+
+impl InputDirWatch {
+    pub fn new() -> Self {
+        Self::on(Path::new("/dev/input"))
+    }
+
+    pub fn on(dir: &Path) -> Self {
+        use std::os::unix::ffi::OsStrExt;
+        use std::os::unix::io::FromRawFd;
+        let Ok(c) = std::ffi::CString::new(dir.as_os_str().as_bytes()) else { return Self { file: None } };
+        let fd = unsafe { inotify_init1(IN_CLOEXEC) };
+        if fd < 0 {
+            return Self { file: None };
+        }
+        // SAFETY: fd is a new inotify descriptor that we own from here on.
+        let file = unsafe { File::from_raw_fd(fd) };
+        if unsafe { inotify_add_watch(fd, c.as_ptr(), IN_CREATE | IN_ATTRIB) } < 0 {
+            return Self { file: None };
+        }
+        Self { file: Some(file) }
+    }
+
+    pub fn is_active(&self) -> bool {
+        self.file.is_some()
+    }
+
+    /// Waits up to `timeout`; returns true if /dev/input changed.
+    pub fn wait(&mut self, timeout: std::time::Duration) -> bool {
+        let Some(file) = self.file.as_mut() else {
+            std::thread::sleep(timeout);
+            return false;
+        };
+        let mut pfd = PollFd { fd: file.as_raw_fd(), events: POLLIN, revents: 0 };
+        let r = unsafe { poll(&mut pfd, 1, timeout.as_millis().min(i32::MAX as u128) as c_int) };
+        if r <= 0 || pfd.revents & POLLIN == 0 {
+            return false;
+        }
+        // Drain the queued events; only "something changed" matters.
+        let mut buf = [0u8; 4096];
+        let _ = file.read(&mut buf);
+        true
+    }
+}
+
+impl Default for InputDirWatch {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct EventReader {
     file: File,
     grabbed: bool,
@@ -177,6 +249,18 @@ mod tests {
         assert_eq!(EVIOCGRAB, 0x4004_4590);
         assert_eq!(EVIOCGID, 0x8008_4502);
         assert_eq!(eviocgname(256), 0x8100_4506);
+    }
+
+    #[test]
+    fn dir_watch_wakes_on_new_file() {
+        let dir = std::env::temp_dir().join(format!("hidway-watch-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let mut w = InputDirWatch::on(&dir);
+        assert!(w.is_active());
+        assert!(!w.wait(std::time::Duration::from_millis(30)));
+        fs::write(dir.join("event99"), b"").unwrap();
+        assert!(w.wait(std::time::Duration::from_secs(2)));
+        fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

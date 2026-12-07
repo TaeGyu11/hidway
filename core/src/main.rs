@@ -221,6 +221,7 @@ fn device_event(d: &DeviceInfo, state: &str, detail: String) -> Event {
 fn spawn_scanner(grab: bool, tx: Sender<Msg>, active: Arc<Mutex<HashSet<PathBuf>>>) {
     thread::spawn(move || {
         let mut announced = false;
+        let mut watch = evdev::InputDirWatch::new();
         loop {
             let found = bluetooth_inputs();
             if found.is_empty() && active.lock().unwrap().is_empty() && !announced {
@@ -233,7 +234,13 @@ fn spawn_scanner(grab: bool, tx: Sender<Msg>, active: Arc<Mutex<HashSet<PathBuf>
                     spawn_reader(d, grab, false, tx.clone(), active.clone());
                 }
             }
-            thread::sleep(Duration::from_secs(2));
+            // A new keyboard or mouse must be grabbed before it can type into
+            // other apps (for example a remote streaming client), so react
+            // to /dev/input changes at once and poll only as a fallback.
+            if watch.wait(Duration::from_secs(2)) {
+                // Let the device finish registering its capabilities.
+                thread::sleep(Duration::from_millis(30));
+            }
         }
     });
 }

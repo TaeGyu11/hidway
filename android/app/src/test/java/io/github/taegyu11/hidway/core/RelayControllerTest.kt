@@ -93,6 +93,12 @@ class RelayControllerTest {
         proc.emit("""{"ev":"device","path":"/dev/input/event7","name":"K380","kind":"keyboard","state":"grabbed","detail":""}""")
         eventually("keyboard ready") { c.statusJson().getJSONObject("keyboard").getString("state") == "ready" }
         assertEquals("missing", c.statusJson().getJSONObject("mouse").getString("state"))
+        assertEquals("idle", controller(FakePlatform()).statusJson().getString("exclusive"))
+        assertEquals("off", controller(FakePlatform(), Settings(grab = false)).statusJson().getString("exclusive"))
+
+        assertEquals("on", c.statusJson().getString("exclusive"))
+        proc.emit("""{"ev":"device","path":"/dev/input/event8","name":"M","kind":"mouse","state":"grab_failed","detail":"busy"}""")
+        eventually("partial grab") { c.statusJson().getString("exclusive") == "partial" }
 
         proc.emit("""{"ev":"attached","peer":"100.70.1.2:50000"}""")
         eventually("pc attached") { c.peer() == "100.70.1.2:50000" }

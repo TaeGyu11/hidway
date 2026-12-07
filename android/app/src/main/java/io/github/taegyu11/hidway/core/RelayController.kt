@@ -313,6 +313,7 @@ class RelayController(
                             .put("state", it.state).put("detail", it.detail))
                     }
                 })
+                .put("exclusive", exclusive(running.values.toList()))
                 .put("keyboard", summary(devices, "keyboard"))
                 .put("mouse", summary(devices, "mouse"))
                 .put("leds", JSONObject().put("num", leds.first).put("caps", leds.second).put("scroll", leds.third))
@@ -320,6 +321,18 @@ class RelayController(
                 .put("scan_error", scanError ?: JSONObject.NULL)
                 .put("errors", log.count(Level.ERROR))
         }
+    }
+
+    /**
+     * Whether other apps on the tablet (for example a remote streaming client)
+     * are kept from seeing the devices: `on` (every open device grabbed),
+     * `partial` (some grab failed), `off` (disabled in settings) or `idle`.
+     */
+    private fun exclusive(open: List<DeviceView>): String = when {
+        !settings.grab -> "off"
+        open.isEmpty() -> "idle"
+        open.all { it.state == "grabbed" } -> "on"
+        else -> "partial"
     }
 
     /** `active` (sent to the PC), `ready` (open, no PC yet), `warn`, `available` or `missing`. */
