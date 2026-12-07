@@ -401,7 +401,7 @@ function showTip(el) {
 }
 function hideTip() { tipFor = null; tip.classList.remove('show'); tip.hidden = true; }
 document.addEventListener('click', (ev) => {
-  const el = ev.target.closest('.info[data-tip]');
+  const el = ev.target.closest('i.info[data-tip]');
   if (el && el !== tipFor) { hideTip(); showTip(el); ev.preventDefault(); return; }
   hideTip();
 });
