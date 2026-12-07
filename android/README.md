@@ -32,8 +32,8 @@ cd android
 ./gradlew testDebugUnitTest    # 앱 로직 단위 테스트
 ```
 
-`preBuild` 전에 Rust 코어를 빌드합니다. Rust와 `rustup target add aarch64-unknown-linux-musl`이 필요합니다 (`tools/build-core.sh`).
+`preBuild` 전에 Rust 코어를 빌드합니다 (Rust와 `rustup target add aarch64-unknown-linux-musl` 필요, `tools/build-core.sh`). Rust가 없으면 미리 빌드한 코어를 `app/src/main/jniLibs/arm64-v8a/libhidway.so`에 넣으면 됩니다.
 
-Google 저장소에 접속할 수 없는 환경에서는 `tools/build-apk-offline.sh`(Gradle 없이 aapt2/kotlinc/dx로 빌드)와 `tools/test-offline.sh`를 씁니다. 필요한 파일 목록은 스크립트 첫머리에 있습니다.
+`tools/test-offline.sh`는 Gradle 없이 앱 로직 테스트만 돌립니다. `tools/build-apk-offline.sh`(dx 빌드)는 Java 8 람다를 변환하지 못해 실행되는 APK를 만들 수 없으므로, 그런 경우 빌드를 멈춥니다. APK는 Gradle로 빌드하세요.
 
 화면만 브라우저에서 보려면 `app/src/main/assets/ui/index.html?mock=connected`를 엽니다 (`waiting`, `stopped`, `nopriv`, `error`, `starting`, `&theme=dark`).
