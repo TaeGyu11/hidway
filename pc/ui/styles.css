@@ -157,9 +157,9 @@ select.input { padding-right: 6px; }
 .tooltip { position: fixed; z-index: 20; max-width: 280px; padding: 6px 9px; border-radius: 6px; background: var(--tip-bg); color: var(--tip-text);
            font-size: var(--fs-sm); line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,.18); pointer-events: none; opacity: 0; transition: opacity var(--fast) var(--ease); }
 .tooltip.show { opacity: 1; }
-.info { display: inline-flex; vertical-align: -3px; color: var(--mute); border-radius: 50%; outline: none; transition: color var(--fast) var(--ease); }
-.info:hover, .info:focus-visible { color: var(--accent); }
-.info .icon { width: 15px; height: 15px; }
+i.info { display: inline-flex; vertical-align: -3px; color: var(--mute); border-radius: 50%; outline: none; transition: color var(--fast) var(--ease); }
+i.info:hover, i.info:focus-visible { color: var(--accent); }
+i.info .icon { width: 15px; height: 15px; }
 
 /* ---------------------------------------------------------------- connection form */
 .conn { display: flex; align-items: center; gap: 6px; background: var(--card); padding: 6px; border-radius: var(--radius); box-shadow: var(--shadow); }
