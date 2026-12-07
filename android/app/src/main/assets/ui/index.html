@@ -2,27 +2,50 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
 <title>HIDway</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- One icon set: 20×20 grid, 1.6 px rounded strokes, no fills. -->
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-dashboard" viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></symbol>
+    <symbol id="i-logs" viewBox="0 0 20 20"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 6.5h6M7 10h6M7 13.5h3.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 20 20"><path d="M8.5 11.5l3-3"/><path d="M9 6.5l1.2-1.2a3 3 0 0 1 4.3 4.3L13.3 10.8"/><path d="M11 13.5l-1.2 1.2a3 3 0 0 1-4.3-4.3l1.2-1.2"/></symbol>
+    <symbol id="i-unlink" viewBox="0 0 20 20"><path d="M9 6.5l1.2-1.2a3 3 0 0 1 4.3 4.3L13.3 10.8"/><path d="M11 13.5l-1.2 1.2a3 3 0 0 1-4.3-4.3l1.2-1.2"/><path d="M4 4l12 12"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="2"/><path d="M8 2.5v2.5M12 2.5v2.5M8 15v2.5M12 15v2.5M2.5 8h2.5M2.5 12h2.5M15 8h2.5M15 12h2.5"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 20 20"><path d="M2.5 10h3l2-5 3.5 10 2-5h4.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 20 20"><rect x="2.5" y="5" width="15" height="10" rx="2"/><path d="M5.5 8.2h.01M8.5 8.2h.01M11.5 8.2h.01M14.5 8.2h.01M6.5 11.8h7"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 20 20"><rect x="5.5" y="2.5" width="9" height="15" rx="4.5"/><path d="M10 5.5v3"/></symbol>
+    <symbol id="i-tray" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 12h4l1 1.5h4L13 12h4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 20 20"><path d="M3.5 5.5h13M8 5.5V4h4v1.5M5.5 5.5l.8 11h7.4l.8-11"/></symbol>
+    <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 9v4.5M10 6.5h.01"/></symbol>
+    <symbol id="i-network" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2 2.8 4.4 2.8 7s-.8 5-2.8 7c-2-2-2.8-4.4-2.8-7S8 5 10 3z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 20 20"><path d="M7 4.5L3.5 8 7 11.5"/><path d="M3.5 8H12a4.5 4.5 0 0 1 0 9H8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 20 20"><path d="M10 2.5l6 2.5v4.5c0 3.8-2.6 6.6-6 8-3.4-1.4-6-4.2-6-8V5z"/><path d="M7.5 10l2 2 3.5-4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 20 20"><path d="M6.5 4.5v11l9-5.5z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16 3.5v3.5h-3.5"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 20 20"><path d="M3 8a10 10 0 0 1 14 0M5.5 10.8a6.4 6.4 0 0 1 9 0M8 13.5a2.8 2.8 0 0 1 4 0"/><path d="M10 16h.01"/></symbol>
+    <symbol id="i-sens" viewBox="0 0 20 20"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></symbol>
+  </svg>
+
   <aside class="side">
     <div class="brand"><span class="brand-mark" aria-hidden="true"></span>
       <div><div class="brand-name">HIDway</div><div class="brand-ver" id="version">v-</div></div></div>
-    <nav class="navs">
-      <button class="nav" data-view="dashboard" aria-current="page">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
-        <span class="label">대시보드</span></button>
-      <button class="nav" data-view="logs">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3zM5.5 5h5M5.5 8h5M5.5 11h3"/></svg>
-        <span class="label">로그</span><span class="count" id="nav-errors" hidden>0</span></button>
-      <button class="nav" data-view="settings">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.4"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg>
-        <span class="label">설정</span></button>
+    <nav class="navs" aria-label="메뉴">
+      <button class="nav" data-view="dashboard" aria-current="page"><svg class="icon"><use href="#i-dashboard"/></svg><span class="label">대시보드</span></button>
+      <button class="nav" data-view="logs"><svg class="icon"><use href="#i-logs"/></svg><span class="label">로그</span><span class="count" id="nav-errors" hidden>0</span></button>
+      <button class="nav" data-view="settings"><svg class="icon"><use href="#i-settings"/></svg><span class="label">설정</span></button>
     </nav>
-    <div class="ts-card" id="ts-card"><b>Tailscale</b><span id="ts-state" class="idle">확인 중</span><div class="sub" id="ts-sub"></div></div>
+    <div class="ts-card" id="ts-card">
+      <div class="ts-head"><svg class="icon"><use href="#i-network"/></svg><b>Tailscale</b></div>
+      <span id="ts-state" class="idle">확인 중</span><div class="sub" id="ts-sub"></div></div>
   </aside>
 
   <main>
@@ -30,7 +53,7 @@
     <section class="view" id="view-dashboard">
       <div class="topbar">
         <h1>대시보드</h1>
-        <button class="btn primary big" id="run-btn" type="button">시작</button>
+        <button class="btn primary big" id="run-btn" type="button"><svg class="icon"><use href="#i-play"/></svg><span>시작</span></button>
       </div>
 
       <div class="banner idle" id="banner" role="status" aria-live="polite">
@@ -40,30 +63,33 @@
       </div>
 
       <div class="kpis">
-        <div class="card kpi"><div class="label">릴레이</div><div class="value" id="k-server">-</div><span class="pill idle" id="k-server-pill">-</span></div>
-        <div class="card kpi"><div class="label">PC 연결</div><div class="value" id="k-pc">-</div><span class="pill idle" id="k-pc-pill">-</span></div>
-        <div class="card kpi"><div class="label">Shizuku 권한</div><div class="value" id="k-priv">-</div><span class="pill idle" id="k-priv-pill">-</span></div>
-        <div class="card kpi"><div class="label">연결 시간</div><div class="value" id="k-uptime">-</div><div class="meta" id="k-uptime-meta">-</div></div>
+        <div class="card kpi"><div class="label"><svg class="icon"><use href="#i-play"/></svg>릴레이</div><div class="value" id="k-server">-</div><span class="pill idle" id="k-server-pill">-</span></div>
+        <div class="card kpi"><div class="label"><svg class="icon"><use href="#i-link"/></svg>PC 연결</div><div class="value" id="k-pc">-</div><span class="pill idle" id="k-pc-pill">-</span></div>
+        <div class="card kpi"><div class="label"><svg class="icon"><use href="#i-chip"/></svg>Shizuku 권한</div><div class="value" id="k-priv">-</div><span class="pill idle" id="k-priv-pill">-</span></div>
+        <div class="card kpi"><div class="label"><svg class="icon"><use href="#i-clock"/></svg>연결 시간</div><div class="value" id="k-uptime">-</div><div class="meta" id="k-uptime-meta">-</div></div>
       </div>
 
       <div class="lower">
         <section class="card">
-          <h2>입력 장치 <button class="btn ghost" id="scan-btn" type="button">다시 찾기</button></h2>
-          <div class="dev"><span class="ic"><svg viewBox="0 0 20 20"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5 8h1M8 8h1M11 8h1M14 8h1M6 12h8"/></svg></span>
+          <h2>입력 장치 <button class="btn ghost" id="scan-btn" type="button"><svg class="icon"><use href="#i-refresh"/></svg><span>다시 찾기</span></button></h2>
+          <div class="dev"><span class="ic"><svg class="icon"><use href="#i-keyboard"/></svg></span>
             <div class="name">키보드<small id="d-kbd-sub">-</small></div><span class="pill idle" id="d-kbd">-</span></div>
-          <div class="dev"><span class="ic"><svg viewBox="0 0 20 20"><rect x="5" y="2" width="10" height="16" rx="5"/><path d="M10 2v6"/></svg></span>
+          <div class="dev"><span class="ic"><svg class="icon"><use href="#i-mouse"/></svg></span>
             <div class="name">마우스<small id="d-mouse-sub">-</small></div><span class="pill idle" id="d-mouse">-</span></div>
-          <div class="option"><div>마우스 감도<div class="hint" id="sens-sub">-</div></div>
+          <div class="option"><span class="ic small"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <div class="grow">다른 앱 입력 차단 <i class="info" tabindex="0" data-tip="켜져 있으면 키보드와 마우스 입력이 PC로만 전달되고, 원격 스트리밍 앱 등 태블릿의 다른 앱은 이 입력을 받지 못합니다. 설정의 '장치 독점 사용'으로 바꿀 수 있습니다."><svg class="icon"><use href="#i-info"/></svg></i><div class="hint" id="excl-sub">-</div></div>
+            <span class="pill idle" id="excl-pill">-</span></div>
+          <div class="option"><span class="ic small"><svg class="icon"><use href="#i-sens"/></svg></span>
+            <div class="grow">마우스 감도<div class="hint" id="sens-sub">-</div></div>
             <div class="sens"><b id="sens-value">1.00×</b><button class="btn ghost" data-goto="settings" type="button">조정</button></div></div>
         </section>
 
         <section class="card">
-          <h2>PC에서 연결할 주소</h2>
-          <div class="addr"><div class="name">Wi-Fi<small id="a-wifi-sub">같은 공유기에 연결된 PC</small></div>
-            <code id="a-wifi">-</code><button class="btn ghost" data-copy="a-wifi" type="button">복사</button></div>
-          <div class="addr"><div class="name">Tailscale<small id="a-ts-sub">다른 네트워크의 PC</small></div>
-            <code id="a-ts">-</code><button class="btn ghost" data-copy="a-ts" type="button">복사</button></div>
-          <div class="option"><div class="hint">PC의 HIDway에 이 주소를 입력하고 Connect를 누르세요</div></div>
+          <h2>PC에서 연결할 주소 <i class="info" tabindex="0" data-tip="PC의 HIDway '태블릿 IP'에 이 주소를 입력하고 Connect를 누르세요. 집 밖에서는 Tailscale 주소를 쓰세요."><svg class="icon"><use href="#i-info"/></svg></i></h2>
+          <div class="addr"><div class="name">Wi-Fi<small>같은 공유기에 연결된 PC</small></div>
+            <code id="a-wifi">-</code><button class="btn ghost" data-copy="a-wifi" type="button"><svg class="icon"><use href="#i-copy"/></svg><span>복사</span></button></div>
+          <div class="addr"><div class="name">Tailscale<small>다른 네트워크의 PC</small></div>
+            <code id="a-ts">-</code><button class="btn ghost" data-copy="a-ts" type="button"><svg class="icon"><use href="#i-copy"/></svg><span>복사</span></button></div>
         </section>
 
         <section class="card wide">
@@ -76,8 +102,10 @@
     <!-- Logs -->
     <section class="view" id="view-logs" hidden>
       <div class="topbar"><h1>로그</h1>
-        <label class="hint toggle"><span class="switch"><input type="checkbox" id="only-problems"><span></span></span>경고·오류만</label>
-        <button class="btn secondary" id="copy-logs" type="button">복사</button><button class="btn secondary" id="clear-logs" type="button">지우기</button></div>
+        <label class="toggle"><span class="switch"><input type="checkbox" id="only-problems"><span></span></span>경고·오류만</label>
+        <button class="btn secondary" id="copy-logs" type="button"><svg class="icon"><use href="#i-copy"/></svg><span>전체 복사</span></button>
+        <button class="btn secondary" id="clear-logs" type="button"><svg class="icon"><use href="#i-trash"/></svg><span>지우기</span></button></div>
+      <p class="hint tip-line"><svg class="icon"><use href="#i-info"/></svg>항목을 두 번 탭하면 그 줄이 바로 복사됩니다.</p>
       <section class="card full-log"><ul class="log" id="log-full"></ul></section>
     </section>
 
@@ -86,23 +114,31 @@
       <div class="topbar"><h1>설정</h1></div>
       <form class="card form" id="settings-form" autocomplete="off" novalidate>
         <h2>마우스 감도 맞추기</h2>
-        <div class="field"><div class="text">PC 마우스 DPI<small>PC에서 쓰던 마우스의 DPI (모르면 비워 두기)</small></div><input class="input" id="s-pcdpi" inputmode="numeric" placeholder="예: 1600"></div>
-        <div class="field"><div class="text">블루투스 마우스 DPI<small>태블릿에 연결한 마우스의 DPI</small></div><input class="input" id="s-btdpi" inputmode="numeric" placeholder="예: 1000"></div>
-        <div class="field"><div class="text">미세 조정 배율<small>DPI 비율에 곱해집니다. DPI를 비워 두면 이 값이 감도입니다</small></div><input class="input" id="s-fine" inputmode="decimal" placeholder="1.0"></div>
+        <div class="field"><div class="text"><span class="flabel">PC 마우스 DPI <i class="info" tabindex="0" data-tip="PC에서 평소 쓰던 마우스의 DPI입니다. 제조사 소프트웨어나 사양표에서 확인할 수 있습니다. 모르면 비워 두고 미세 조정 배율만 쓰세요."><svg class="icon"><use href="#i-info"/></svg></i></span>
+          <small>PC에서 쓰던 마우스의 DPI (모르면 비워 두기)</small></div><input class="input" id="s-pcdpi" inputmode="numeric" placeholder="예: 1600"></div>
+        <div class="field"><div class="text"><span class="flabel">블루투스 마우스 DPI <i class="info" tabindex="0" data-tip="태블릿에 연결한 마우스의 DPI입니다. 두 값의 비율로 PC 마우스와 같은 거리만큼 움직이도록 맞춥니다."><svg class="icon"><use href="#i-info"/></svg></i></span>
+          <small>태블릿에 연결한 마우스의 DPI</small></div><input class="input" id="s-btdpi" inputmode="numeric" placeholder="예: 1000"></div>
+        <div class="field"><div class="text"><span class="flabel">미세 조정 배율 <i class="info" tabindex="0" data-tip="DPI 비율에 곱해지는 값입니다. 1보다 크면 빨라지고 작으면 느려집니다. 예: 1.2는 20% 빠르게."><svg class="icon"><use href="#i-info"/></svg></i></span>
+          <small>DPI를 비워 두면 이 값이 감도입니다</small></div><input class="input" id="s-fine" inputmode="decimal" placeholder="1.0"></div>
         <div class="field row calc"><div class="text">적용될 감도</div><b id="s-scale">1.00×</b></div>
 
         <h2 class="sep">연결</h2>
-        <div class="field"><div class="text">포트<small>PC의 HIDway에 입력하는 포트와 같아야 합니다</small></div><input class="input" id="s-port" inputmode="numeric"></div>
-        <div class="field row"><div class="text">장치 독점 사용<small>켜면 태블릿 자체에는 입력되지 않고 PC로만 보냅니다</small></div><label class="switch"><input type="checkbox" id="s-grab"><span></span></label></div>
+        <div class="field"><div class="text"><span class="flabel">포트 <i class="info" tabindex="0" data-tip="PC의 HIDway에 입력하는 포트와 같아야 합니다. 특별한 이유가 없으면 3240을 그대로 두세요."><svg class="icon"><use href="#i-info"/></svg></i></span>
+          <small>PC 프로그램의 포트와 같게 (기본 3240)</small></div><input class="input" id="s-port" inputmode="numeric"></div>
+        <div class="field row"><div class="text"><span class="flabel">장치 독점 사용 <i class="info" tabindex="0" data-tip="켜면 키보드와 마우스 입력이 PC로만 갑니다. 원격 스트리밍 앱을 함께 쓸 때는 반드시 켜 두세요. 끄면 태블릿과 스트리밍 앱에도 같은 입력이 들어가 두 번 입력될 수 있습니다."><svg class="icon"><use href="#i-info"/></svg></i></span>
+          <small>원격 스트리밍 앱과 함께 쓸 때 켜 두세요</small></div><label class="switch"><input type="checkbox" id="s-grab"><span></span></label></div>
 
         <h2 class="sep">화면</h2>
-        <div class="field"><div class="text">화면 테마</div>
+        <div class="field"><div class="text"><span class="flabel">화면 테마 <i class="info" tabindex="0" data-tip="'시스템 설정 따름'은 Android의 다크 모드 설정을 그대로 따릅니다."><svg class="icon"><use href="#i-info"/></svg></i></span>
+          <small>라이트, 다크 또는 시스템 설정</small></div>
           <select class="input" id="s-theme"><option value="system">시스템 설정 따름</option><option value="light">라이트</option><option value="dark">다크</option></select></div>
-        <div class="actions"><button class="btn secondary" type="button" id="s-reset">되돌리기</button><button class="btn primary" type="submit">저장</button></div>
+        <div class="actions"><button class="btn secondary" type="button" id="s-reset"><svg class="icon"><use href="#i-undo"/></svg><span>되돌리기</span></button>
+          <button class="btn primary" type="submit"><svg class="icon"><use href="#i-check"/></svg><span>저장</span></button></div>
       </form>
     </section>
   </main>
 
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
   <div class="toast" id="toast" role="alert"></div>
   <script src="mock.js"></script>
   <script src="app.js"></script>

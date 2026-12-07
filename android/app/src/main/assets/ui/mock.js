@@ -1,6 +1,6 @@
 // Browser preview only. Inside the app `window.HIDwayBridge` exists and this
 // file does nothing. Opening ui/index.html in a browser shows the screen with
-// sample data: add ?mock=connected | waiting | stopped | nopriv | error | starting
+// sample data: add ?mock=connected | waiting | stopped | nopriv | error | starting | partial
 // and &theme=dark to see each state.
 'use strict';
 (function () {
@@ -20,9 +20,9 @@
   if (mode === 'error') logs.unshift({ time: now - 1000, level: 'error', message: 'cannot listen on port 3240: Address already in use' });
   const dev = (name, kind, state) => ({ path: '/dev/input/event' + (kind === 'keyboard' ? 7 : 8), name, kind, state, detail: '' });
   function status() {
-    const running = ['connected', 'waiting'].includes(mode);
-    const pc = mode === 'connected' ? { peer: '100.88.12.5:51234', since: now - 754000 } : null;
-    const devState = mode === 'connected' ? 'active' : running ? 'ready' : mode === 'nopriv' ? 'missing' : 'available';
+    const running = ['connected', 'waiting', 'partial'].includes(mode);
+    const pc = mode === 'connected' || mode === 'partial' ? { peer: '100.88.12.5:51234', since: now - 754000 } : null;
+    const devState = mode === 'connected' || mode === 'partial' ? 'active' : running ? 'ready' : mode === 'nopriv' ? 'missing' : 'available';
     return {
       version: '0.1.0',
       server: { state: running ? 'running' : mode === 'error' ? 'error' : mode === 'starting' ? 'starting' : 'stopped',
@@ -33,6 +33,7 @@
       devices: mode === 'nopriv' ? [] : [dev('MX Keys Mini', 'keyboard', 'grabbed'), dev('MX Anywhere 3S', 'mouse', 'grabbed')],
       keyboard: devState === 'missing' ? { state: 'missing', name: '' } : { state: devState, name: 'MX Keys Mini' },
       mouse: devState === 'missing' ? { state: 'missing', name: '' } : { state: devState, name: 'MX Anywhere 3S' },
+      exclusive: mode === 'partial' ? 'partial' : running ? (settings.grab ? 'on' : 'off') : 'idle',
       leds: { num: false, caps: mode === 'connected', scroll: false },
       scale: settings.pc_dpi && settings.bt_dpi ? settings.pc_dpi / settings.bt_dpi * settings.fine_tune : settings.fine_tune,
       errors: mode === 'error' ? 1 : 0,

@@ -38,8 +38,43 @@ window.hidwayThemeChanged = () => poll();
 // ------------------------------------------------------------------ helpers
 
 function setPill(el, tone, text) {
+  if (el.dataset.tone === tone && el.textContent === text) return;
   el.className = 'pill ' + tone;
+  el.dataset.tone = tone;
   el.textContent = text;
+  flash(el);
+}
+
+/** Sets text and fades it in once when it actually changed. */
+function setText(el, text) {
+  if (el.textContent === text) return;
+  el.textContent = text;
+  flash(el);
+}
+
+function flash(el) {
+  el.classList.remove('changed');
+  void el.offsetWidth; // restart the animation
+  el.classList.add('changed');
+}
+
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'icon');
+  const use = document.createElementNS(ns, 'use'); use.setAttribute('href', '#i-' + name);
+  svg.append(use);
+  return svg;
+}
+
+async function copyText(text) {
+  if (window.HIDwayBridge) return api('copy', { text });
+  try { await navigator.clipboard.writeText(text); return; } catch { /* browser preview fallback */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.append(ta); ta.select();
+  const ok = document.execCommand('copy');
+  ta.remove();
+  if (!ok) throw new Error('copy failed');
 }
 
 function toast(text, isError) {
@@ -89,7 +124,8 @@ function bannerFor(s) {
   if (s.privilege.state !== 'ready' && srv !== 'running') return { tone: 'err', title: '준비 필요', msg: s.privilege.detail, action: p.action };
   if (srv === 'starting') return { tone: 'busy', title: '시작하는 중', msg: '코어를 실행하고 있습니다' };
   if (srv === 'stopping') return { tone: 'busy', title: '중지하는 중', msg: '' };
-  if (srv === 'running' && s.pc) return { tone: 'ok', title: '연결됨', msg: `키보드와 마우스 입력을 PC(${s.pc.peer.split(':')[0]})로 보내고 있습니다` };
+  if (srv === 'running' && s.exclusive === 'partial') return { tone: 'busy', title: '입력 차단 일부 실패', msg: '일부 장치를 독점하지 못해 스트리밍 앱 등 다른 앱에도 입력이 들어갈 수 있습니다. 로그를 확인하세요' };
+  if (srv === 'running' && s.pc) return { tone: 'ok', title: '연결됨', msg: `키보드와 마우스 입력을 PC(${s.pc.peer.split(':')[0]})로만 보내고 있습니다` };
   if (srv === 'running' && s.server.waiting) return { tone: 'busy', title: 'PC 연결 대기', msg: '블루투스 키보드나 마우스를 태블릿에 연결하세요' };
   if (srv === 'running') return { tone: 'busy', title: 'PC 연결 대기', msg: 'PC의 HIDway에서 Connect를 누르세요' };
   return { tone: 'idle', title: '중지됨', msg: '시작을 누르면 PC가 이 태블릿의 키보드와 마우스를 쓸 수 있습니다' };
@@ -107,8 +143,8 @@ function renderStatus(s) {
   banner.className = 'banner ' + b.tone;
   banner.querySelector('.dot').className = 'dot ' + b.tone;
   $('banner-title').className = b.tone;
-  $('banner-title').textContent = b.title;
-  $('banner-msg').textContent = b.msg || '';
+  setText($('banner-title'), b.title);
+  setText($('banner-msg'), b.msg || '');
   const act = $('banner-action');
   act.hidden = !b.action;
   if (b.action) { act.textContent = b.action[0]; act.dataset.cmd = b.action[1]; }
@@ -119,27 +155,32 @@ function renderStatus(s) {
   const working = busy || s.server.state === 'starting' || s.server.state === 'stopping';
   btn.disabled = working || (!on && s.privilege.state !== 'ready');
   btn.className = 'btn big ' + (on ? 'danger' : 'primary');
-  btn.innerHTML = '';
-  if (working) { const sp = document.createElement('span'); sp.className = 'spinner'; btn.append(sp); }
-  btn.append(document.createTextNode(on ? '중지' : '시작'));
+  const want = (working ? 'spin' : on ? 'stop' : 'play');
+  if (btn.dataset.state !== want) {
+    btn.dataset.state = want;
+    btn.replaceChildren();
+    if (working) { const sp = document.createElement('span'); sp.className = 'spinner'; btn.append(sp); }
+    else btn.append(icon(on ? 'stop' : 'play'));
+    const label = document.createElement('span'); label.textContent = on ? '중지' : '시작'; btn.append(label);
+  }
 
   // KPIs
-  $('k-server').textContent = srv.kpi;
+  setText($('k-server'), srv.kpi);
   setPill($('k-server-pill'), srv.tone, s.server.state === 'error' ? '로그 확인' : `포트 ${s.network.port}`);
 
   if (s.pc) {
-    $('k-pc').textContent = '연결됨';
+    setText($('k-pc'), '연결됨');
     setPill($('k-pc-pill'), 'ok', s.pc.peer.split(':')[0]);
   } else {
-    $('k-pc').textContent = s.server.state === 'running' ? '대기' : '-';
+    setText($('k-pc'), s.server.state === 'running' ? '대기' : '-');
     setPill($('k-pc-pill'), s.server.state === 'running' ? 'busy' : 'idle', s.server.state === 'running' ? '연결 기다리는 중' : '릴레이 꺼짐');
   }
 
-  $('k-priv').textContent = priv.kpi;
+  setText($('k-priv'), priv.kpi);
   setPill($('k-priv-pill'), priv.tone, priv.pill);
 
   if (s.pc && s.pc.since) { $('k-uptime').textContent = duration(Date.now() - s.pc.since); $('k-uptime-meta').textContent = clock(s.pc.since) + '부터'; }
-  else { $('k-uptime').textContent = '-'; $('k-uptime-meta').textContent = 'PC와 연결되어 있지 않음'; }
+  else { setText($('k-uptime'), '-'); $('k-uptime-meta').textContent = 'PC와 연결되어 있지 않음'; }
 
   // Devices
   const DEV = {
@@ -162,6 +203,17 @@ function renderStatus(s) {
   $('d-kbd-sub').textContent = kbd;
   $('d-mouse-sub').textContent = sub(s.mouse, '마우스');
 
+  // Exclusive use: other apps (remote streaming clients) must not get the input.
+  const EX = {
+    on:      ['ok',   '차단 중',   '입력은 PC로만 갑니다. 스트리밍 앱은 이 입력을 받지 않습니다'],
+    partial: ['warn', '일부 실패', '독점하지 못한 장치가 있어 다른 앱에도 입력이 갈 수 있습니다'],
+    off:     ['warn', '꺼짐',     '설정에서 장치 독점 사용이 꺼져 있어 스트리밍 앱에도 입력이 갑니다'],
+    idle:    ['idle', '대기',     '릴레이를 시작하면 장치를 독점합니다'],
+  };
+  const ex = EX[s.exclusive] || EX.idle;
+  setPill($('excl-pill'), ex[0], ex[1]);
+  setText($('excl-sub'), ex[2]);
+
   // Sensitivity summary
   $('sens-value').textContent = times(s.scale);
   if (settings) {
@@ -182,7 +234,7 @@ function renderStatus(s) {
 
   // Tailscale card
   const ts = $('ts-state');
-  if (s.network.tailscale) { ts.className = 'ok'; ts.textContent = '● 연결됨'; $('ts-sub').textContent = s.network.tailscale; }
+  if (s.network.tailscale) { ts.className = 'ok'; setText(ts, '● 연결됨'); $('ts-sub').textContent = s.network.tailscale; }
   else { ts.className = 'idle'; ts.textContent = '○ 사용 안 함'; $('ts-sub').textContent = '같은 Wi-Fi에서는 없어도 됩니다'; }
 
   // Error badge in the menu
@@ -190,7 +242,13 @@ function renderStatus(s) {
   $('nav-errors').textContent = s.errors;
 }
 
+const logLine = (e) => `${clock(e.time)} ${e.level.toUpperCase()} ${e.message}`;
+
 function renderLogs(entries) {
+  // Re-render only when something changed, so a selection survives polling.
+  const key = entries.length + ':' + (entries[0] ? entries[0].time + entries[0].message : '');
+  if (renderLogs.key === key) return;
+  renderLogs.key = key;
   const fill = (ul, list) => {
     ul.innerHTML = '';
     if (!list.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = '로그가 없습니다'; ul.append(li); return; }
@@ -199,6 +257,7 @@ function renderLogs(entries) {
       const t = document.createElement('time'); t.textContent = clock(e.time);
       const b = document.createElement('b'); b.textContent = e.level.toUpperCase();
       const m = document.createElement('span'); m.textContent = e.message;
+      li.dataset.line = logLine(e);
       li.append(t, b, m); ul.append(li);
     }
   };
@@ -299,20 +358,62 @@ $('scan-btn').addEventListener('click', async () => { await api('scan'); toast('
 
 document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
   const text = $(b.dataset.copy).textContent;
-  try { await api('copy', { text }); toast(`${text} 복사했습니다`); } catch { toast('복사할 수 없습니다', true); }
+  try { await copyText(text); toast(`${text} 복사했습니다`); } catch { toast('복사할 수 없습니다', true); }
 }));
 
 $('only-problems').addEventListener('change', (e) => $('log-full').classList.toggle('only-problems', e.target.checked));
 $('clear-logs').addEventListener('click', async () => { await api('clear_logs'); await poll(); });
 $('copy-logs').addEventListener('click', async () => {
-  const text = (renderLogs.last || []).map((e) => `${clock(e.time)} ${e.level.toUpperCase()} ${e.message}`).join('\n');
-  try { await api('copy', { text }); toast('로그를 복사했습니다'); } catch { toast('복사할 수 없습니다', true); }
+  const onlyProblems = $('only-problems').checked;
+  const list = (renderLogs.last || []).filter((e) => !onlyProblems || e.level !== 'info');
+  try { await copyText(list.map(logLine).join('\n')); toast(`로그 ${list.length}줄을 복사했습니다`); } catch { toast('복사할 수 없습니다', true); }
 });
+
+// Double-tap (or double-click) a log line to copy it.
+for (const ul of [$('log-recent'), $('log-full')]) {
+  ul.addEventListener('dblclick', async (ev) => {
+    const li = ev.target.closest('li[data-line]');
+    if (!li) return;
+    window.getSelection().removeAllRanges();
+    try {
+      await copyText(li.dataset.line);
+      li.classList.add('copied');
+      setTimeout(() => li.classList.remove('copied'), 1200);
+    } catch { toast('복사할 수 없습니다', true); }
+  });
+}
+
+// ------------------------------------------------------------------ tooltips
+// Tap an (i) icon to show its explanation; tap anywhere else to hide it.
+
+const tip = $('tooltip');
+let tipFor = null;
+function showTip(el) {
+  tipFor = el;
+  tip.textContent = el.dataset.tip;
+  tip.hidden = false;
+  const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
+  const x = Math.min(Math.max(8, r.left + r.width / 2 - t.width / 2), innerWidth - t.width - 8);
+  let y = r.bottom + 8;
+  if (y + t.height > innerHeight - 70) y = r.top - t.height - 8;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  requestAnimationFrame(() => tip.classList.add('show'));
+}
+function hideTip() { tipFor = null; tip.classList.remove('show'); tip.hidden = true; }
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('.info[data-tip]');
+  if (el && el !== tipFor) { hideTip(); showTip(el); ev.preventDefault(); return; }
+  hideTip();
+});
+document.addEventListener('scroll', hideTip, true);
+document.addEventListener('contextmenu', (ev) => { if (!ev.target.closest('input, .log, code')) ev.preventDefault(); });
 
 // ------------------------------------------------------------------ navigation
 
 function show(name) {
+  if (name !== view) { const el = $('view-' + name); el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); }
   view = name;
+  hideTip();
   for (const v of ['dashboard', 'logs', 'settings']) $('view-' + v).hidden = v !== name;
   document.querySelectorAll('.nav').forEach((n) => {
     if (n.dataset.view === name) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
