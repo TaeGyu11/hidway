@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HIDway</string>
+    <string name="channel_name">릴레이 상태</string>
+    <string name="notif_starting">시작하는 중…</string>
+    <string name="notif_waiting">PC 연결을 기다리는 중</string>
+    <string name="notif_connected">PC에 연결됨 (%1$s)</string>
+    <string name="stop">중지</string>
+</resources>
